@@ -1,7 +1,7 @@
 (function () {
   const startDate = "2026-11-29";
   const routineStartDate = "2026-10-27";
-  // 11/28 的既有训练与记录保留；新节奏从 11/29 开始覆盖。
+  // 11/28 不排训练；旧日程全部清空，新节奏从 11/29 开始。
   const resetFromDate = "2026-11-29";
   // 11/10–11/14 人在日本：雅思与实验都停。
   const travelPeriod = { startDate: "2026-11-10", endDate: "2026-11-14", label: "日本行程" };
@@ -150,7 +150,7 @@
 
   window.IELTS_PLANNER_DATA = {
     generatedAt: "2026-11-28T00:00:00.000+08:00",
-    source: "IELTS 从11/29以C11T1重新开始，连续排到C21T4。12/20前周一／二／四各1份、周三不排、周五／六／日各2份；12/21起周三1份、其余每天2份，并套用圣诞与元旦休息例外。全部为任意时段，每份预留4小时。",
+    source: "11/28不排IELTS，并清除截至11/28的旧日程；从11/29以C11T1重新开始，连续排到C21T4。12/20前周一／二／四各1份、周三不排、周五／六／日各2份；12/21起周三1份、其余每天2份，并套用圣诞与元旦休息例外。全部为任意时段，每份预留4小时。",
     mainPlan, dailyTemplates: [], projectCatalog,
     autoPlan: { startDate, resetFromDate, routineStartDate, endDate: mainPlan.at(-1).date, examDate: "2027-01-15", travelPeriod, weeklyPaperCounts, fullPaceStartDate, fullPaceWeeklyPaperCounts, dailyPaperCounts, dailyPreferredHours, dailyPreferredPeriods, minDailyPapers: 0, maxDailyPapers: 2 },
     researchPhases: [
@@ -162,7 +162,7 @@
       excludedCodes, scheduled: nextTest, scheduledSlots: nextTest,
       scheduledCodes: testBank.map((item) => item.code), remainingCodes: [], retakeCodes: [],
     },
-    planVersion: "2026-11-29-c11-staged-pace-v47",
+    planVersion: "2026-11-29-c11-clean-history-v48",
     resetFromDate,
   };
 })();

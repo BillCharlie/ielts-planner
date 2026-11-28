@@ -1,15 +1,15 @@
-const CACHE_NAME = "planner-notebook-v123-c11-reset";
+const CACHE_NAME = "planner-notebook-v124-clean-history";
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=20261128-c11-reset",
-  "./app.js?v=20261128-c11-reset",
-  "./planning-tasks.js?v=20261128-c11-reset",
-  "./ielts-moves.js?v=20261128-c11-reset",
-  "./eu-radar.js?v=20261128-c11-reset",
-  "./xlsx-export.js?v=20261128-c11-reset",
+  "./styles.css?v=20261128-clean-history",
+  "./app.js?v=20261128-clean-history",
+  "./planning-tasks.js?v=20261128-clean-history",
+  "./ielts-moves.js?v=20261128-clean-history",
+  "./eu-radar.js?v=20261128-clean-history",
+  "./xlsx-export.js?v=20261128-clean-history",
   "./config.js",
-  "./plan-data.js?v=20261128-c11-reset",
+  "./plan-data.js?v=20261128-clean-history",
   "./manifest.webmanifest",
   "./icon.svg",
   "./icon-192.png",
