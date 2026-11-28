@@ -7,10 +7,10 @@ test("continues IELTS from November 29 with staged weekday pacing and holiday ex
   const context = { window: {} };
   vm.runInNewContext(await readFile(new URL("../plan-data.js", import.meta.url), "utf8"), context);
   const data = context.window.IELTS_PLANNER_DATA;
-  assert.equal(data.planVersion, "2026-11-29-staged-pace-v46");
+  assert.equal(data.planVersion, "2026-11-29-c11-staged-pace-v47");
   assert.equal(data.resetFromDate, "2026-11-29");
-  assert.equal(data.mainPlan[0].date, "2026-11-28");
-  assert.equal(data.mainPlan.at(-1).date, "2026-12-21");
+  assert.equal(data.mainPlan[0].date, "2026-11-29");
+  assert.equal(data.mainPlan.at(-1).date, "2026-12-30");
   assert.equal(data.mainPlan.at(-1).trainingItems.at(-1).cambridge, "C21T4");
   assert.equal(data.autoPlan.examDate, "2027-01-15");
   assert.equal(data.autoPlan.routineStartDate, "2026-10-27", "研究阶段不应跟着 IELTS 重置");
@@ -21,33 +21,36 @@ test("continues IELTS from November 29 with staged weekday pacing and holiday ex
   assert.equal(data.mainPlan.every((row) => row.trainingItems.length <= 2), true);
   assert.equal(data.autoPlan.minDailyPapers, 0);
   assert.equal(data.autoPlan.maxDailyPapers, 2);
-  const excluded = Array.from({ length: 20 }, (_, index) => `C${9 + Math.floor(index / 4)}T${index % 4 + 1}`);
+  const excluded = Array.from({ length: 8 }, (_, index) => `C${9 + Math.floor(index / 4)}T${index % 4 + 1}`);
   const expectedCodes = Array.from({ length: 52 }, (_, index) => `C${9 + Math.floor(index / 4)}T${index % 4 + 1}`)
     .filter((code) => !excluded.includes(code));
-  assert.equal(expectedCodes.length, 32);
+  assert.equal(expectedCodes.length, 44);
   const papers = Array.from(data.mainPlan).flatMap((row) => Array.from(row.trainingItems));
   assert.deepEqual(papers.map((item) => item.cambridge), expectedCodes);
-  assert.equal(data.testBank.scheduled, 32);
-  assert.equal(data.testBank.total, 32);
+  assert.equal(data.testBank.scheduled, 44);
+  assert.equal(data.testBank.total, 44);
   assert.equal(data.testBank.remainingCodes.length, 0);
   assert.deepEqual(Array.from(data.testBank.excludedCodes), excluded);
   assert.equal(papers.some((item) => excluded.includes(item.cambridge)), false, "已做过的真题不可再被排入");
 
   const byDate = new Map(data.mainPlan.map((row) => [row.date, row]));
   for (const [date, expected] of [
-    ["2026-11-28", [["C14T1", null]]],
-    ["2026-11-29", [["C14T2", null], ["C14T3", null]]],
-    ["2026-11-30", [["C14T4", null]]],
-    ["2026-12-01", [["C15T1", null], ["C15T2", null]]],
-    ["2026-12-02", [["C15T3", null]]],
+    ["2026-11-29", [["C11T1", null], ["C11T2", null]]],
+    ["2026-11-30", [["C11T3", null]]],
+    ["2026-12-01", [["C11T4", null], ["C12T1", null]]],
+    ["2026-12-02", [["C12T2", null]]],
     ["2026-12-03", []],
-    ["2026-12-04", [["C15T4", null], ["C16T1", null]]],
-    ["2026-12-08", [["C17T3", null]]],
+    ["2026-12-04", [["C12T3", null], ["C12T4", null]]],
+    ["2026-12-08", [["C14T2", null]]],
     ["2026-12-09", []],
-    ["2026-12-15", [["C19T4", null]]],
+    ["2026-12-15", [["C16T3", null]]],
     ["2026-12-16", []],
-    ["2026-12-20", [["C21T2", null], ["C21T3", null]]],
-    ["2026-12-21", [["C21T4", null]]],
+    ["2026-12-21", [["C18T3", null], ["C18T4", null]]],
+    ["2026-12-25", []],
+    ["2026-12-26", [["C20T2", null]]],
+    ["2026-12-27", [["C20T3", null]]],
+    ["2026-12-29", [["C21T2", null], ["C21T3", null]]],
+    ["2026-12-30", [["C21T4", null]]],
   ]) {
     const row = byDate.get(date);
     assert.deepEqual(Array.from(row.trainingItems, (item) => [item.cambridge, item.preferredHour]), expected, date);
@@ -58,7 +61,7 @@ test("continues IELTS from November 29 with staged weekday pacing and holiday ex
   assert.deepEqual(
     Object.fromEntries(Object.entries(data.autoPlan.dailyPaperCounts)),
     {
-      "2026-11-28": 1, "2026-11-29": 2, "2026-11-30": 1,
+      "2026-11-29": 2, "2026-11-30": 1,
       "2026-12-01": 2, "2026-12-02": 1, "2026-12-03": 0,
       "2026-12-25": 0, "2026-12-26": 1, "2026-12-27": 1,
       "2027-01-01": 0, "2027-01-02": 0, "2027-01-03": 1, "2027-01-04": 0,
@@ -115,14 +118,7 @@ test("continues IELTS from November 29 with staged weekday pacing and holiday ex
       assert.match(item.module, /^任意时段/);
     }
   }
-  for (const [phase, days, first, last] of [
-    ["EBeam Fin 实验", 1, "2026-11-28", "2026-11-28"],
-  ]) {
-    const rows = data.mainPlan.filter((row) => row.projectPhase === phase);
-    assert.equal(rows.length, days);
-    assert.equal(rows[0].date, first);
-    assert.equal(rows.at(-1).date, last);
-  }
+  assert.equal(data.mainPlan.some((row) => row.projectPhase === "EBeam Fin 实验"), false);
   assert.deepEqual(
     Array.from(data.researchPhases, ({ name, startDate, endDate, activeDays }) => ({ name, startDate, endDate, activeDays })),
     [
@@ -142,8 +138,11 @@ test("plan migration preserves history, vocabulary and PhD records, and seeds na
     data, ensureAcademicCatalog() {}, defaultRoadmapState: () => ({ tasks: {}, gates: {}, monthly: {} }),
   });
   const candidate = {
-    planVersion: "old", planRows: [], moduleCatalog: { 制程: [{ id: "custom", name: "My experiment" }] },
-    modulePlans: { "2026-09-06": { itemId: "custom" } },
+    planVersion: "old", planRows: [
+      { id: "history", date: "2026-11-28", cambridge: "C14T1", trainingItems: [] },
+      { id: "stale", date: "2026-11-29", cambridge: "C14T2", trainingItems: [] },
+    ], moduleCatalog: { 制程: [{ id: "custom", name: "My experiment" }] },
+    modulePlans: { "2026-09-06": { itemId: "custom" }, "2026-11-28": { itemId: "routine-ebeam-fin" } },
     schedule: { "2026-09-06": { 8: "completed" }, "2026-09-13": { 8: "old plan" }, "2026-11-27": { 18: "preserved history" }, "2026-11-28": { 18: "today stays" }, "2026-11-29": { 18: "stale new schedule" } },
     ieltsMoves: [{ id: "mv", itemId: "full-C9T3", code: "C9T3", from: "2026-09-11", to: "2026-09-20" }],
     vocabularyCards: { saved: true }, phdTracker: { saved: true }, roadmap: { tasks: { saved: true } },
@@ -155,6 +154,9 @@ test("plan migration preserves history, vocabulary and PhD records, and seeds na
   assert.equal(candidate.schedule["2026-11-28"][18], "today stays", "11/28记录应保留");
   assert.equal(candidate.schedule["2026-11-29"], undefined, "11/29起的排程才重建");
   assert.equal(candidate.ieltsMoves.length, 0, "regenerated plan must not keep stale reschedules");
+  assert.equal(candidate.planRows[0].id, "history", "11/28以前的总体计划行应保留");
+  assert.equal(candidate.planRows.some((row) => row.id === "stale"), false, "11/29起的旧计划行应替换");
+  assert.equal(candidate.planRows.find((row) => row.date === "2026-11-29").cambridge, "C11T1 + C11T2");
   assert.equal(candidate.modulePlans["2026-09-06"].itemId, "custom");
 
   assert.equal(candidate.modulePlans["2026-11-28"].itemId, "routine-ebeam-fin");
@@ -478,15 +480,15 @@ test("renders all merged planning surfaces and persists roadmap state", async ()
   assert.match(app, /updateViaCache: "none"/);
   assert.match(app, /serviceWorkerReloading/);
   assert.match(html, /口语常用词汇/);
-  assert.match(html, /planning-tasks\.js\?v=20261128-ielts-pace/);
-  assert.match(html, /xlsx-export\.js\?v=20261128-ielts-pace/);
-  assert.match(html, /app\.js\?v=20261128-ielts-pace/);
-  assert.match(html, /ielts-moves\.js\?v=20261128-ielts-pace/);
+  assert.match(html, /planning-tasks\.js\?v=20261128-c11-reset/);
+  assert.match(html, /xlsx-export\.js\?v=20261128-c11-reset/);
+  assert.match(html, /app\.js\?v=20261128-c11-reset/);
+  assert.match(html, /ielts-moves\.js\?v=20261128-c11-reset/);
   assert.match(sw, /ielts-moves\.js/);
   for (const id of ["ieltsReschedulePanel", "rescheduleToggle", "rescheduleBody", "reschedulePendingCount"]) {
     assert.match(html, new RegExp(`id=["']${id}["']`));
   }
-  assert.match(sw, /planner-notebook-v122-ielts-pace/);
+  assert.match(sw, /planner-notebook-v123-c11-reset/);
   assert.doesNotMatch(app, /ieltsExamCountdown|iedmsCountdown|iwnCountdown|function countdownLabel/);
   assert.match(html, /台湾四位导师申请时间线[\s\S]*2027\/03\/15/);
   const taiwanPanel = html.slice(html.indexOf('<section class="hk-application-panel tw-application-panel"'), html.indexOf('<section class="hk-application-panel eu-application-panel"'));

@@ -1,5 +1,5 @@
 (function () {
-  const startDate = "2026-11-28";
+  const startDate = "2026-11-29";
   const routineStartDate = "2026-10-27";
   // 11/28 的既有训练与记录保留；新节奏从 11/29 开始覆盖。
   const resetFromDate = "2026-11-29";
@@ -11,7 +11,6 @@
   const fullPaceStartDate = "2026-12-21";
   const fullPaceWeeklyPaperCounts = [2, 2, 2, 1, 2, 2, 2];
   const dailyPaperCounts = {
-    "2026-11-28": 1,
     "2026-11-29": 2,
     "2026-11-30": 1,
     "2026-12-01": 2,
@@ -27,9 +26,9 @@
   };
   const dailyPreferredHours = {};
   const dailyPreferredPeriods = {};
-  // 11/27 以前已经排过的 C9-C13 保留历史，不再重复排入新队列。
+  // C9-C10 已完成；新队列从 C11T1 开始。
   const excludedCodes = [];
-  for (let book = 9; book <= 13; book += 1) {
+  for (let book = 9; book <= 10; book += 1) {
     for (let test = 1; test <= 4; test += 1) excludedCodes.push(`C${book}T${test}`);
   }
   const projectCatalog = [
@@ -54,8 +53,8 @@
 
   const mainPlan = [];
   let nextTest = 0;
-  // Raith / EBeam 阶段仍从 10/27 起算；11/28 重排前已有 27 个非旅行日计入。
-  let activeDays = 27;
+  // Raith / EBeam 阶段仍从 10/27 起算；11/29 新队列前已有 28 个非旅行日计入。
+  let activeDays = 28;
   for (let date = startDate; nextTest < testBank.length; date = addDays(date, 1)) {
     const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
     const traveling = date >= travelPeriod.startDate && date <= travelPeriod.endDate;
@@ -151,7 +150,7 @@
 
   window.IELTS_PLANNER_DATA = {
     generatedAt: "2026-11-28T00:00:00.000+08:00",
-    source: "IELTS 保留11/28的C14T1，从11/29继续排到C21T4。12/20前周一／二／四各1份、周三不排、周五／六／日各2份；12/21起周三1份、其余每天2份，并套用圣诞与元旦休息例外。全部为任意时段，每份预留4小时。",
+    source: "IELTS 从11/29以C11T1重新开始，连续排到C21T4。12/20前周一／二／四各1份、周三不排、周五／六／日各2份；12/21起周三1份、其余每天2份，并套用圣诞与元旦休息例外。全部为任意时段，每份预留4小时。",
     mainPlan, dailyTemplates: [], projectCatalog,
     autoPlan: { startDate, resetFromDate, routineStartDate, endDate: mainPlan.at(-1).date, examDate: "2027-01-15", travelPeriod, weeklyPaperCounts, fullPaceStartDate, fullPaceWeeklyPaperCounts, dailyPaperCounts, dailyPreferredHours, dailyPreferredPeriods, minDailyPapers: 0, maxDailyPapers: 2 },
     researchPhases: [
@@ -159,11 +158,11 @@
       { name: "EBeam Fin 实验", startDate: "2026-11-03", endDate: "2026-11-28", activeDays: 21 },
     ],
     testBank: {
-      range: "Cambridge 14–21", perBook: 4, total: testBank.length,
+      range: "Cambridge 11–21", perBook: 4, total: testBank.length,
       excludedCodes, scheduled: nextTest, scheduledSlots: nextTest,
       scheduledCodes: testBank.map((item) => item.code), remainingCodes: [], retakeCodes: [],
     },
-    planVersion: "2026-11-29-staged-pace-v46",
+    planVersion: "2026-11-29-c11-staged-pace-v47",
     resetFromDate,
   };
 })();

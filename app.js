@@ -3544,7 +3544,11 @@
     const planVersion = data.planVersion || "";
     if (!planVersion || candidate.planVersion === planVersion) return candidate;
     const resetFromDate = data.resetFromDate || "2026-06-02";
-    candidate.planRows = JSON.parse(JSON.stringify(data.mainPlan || []));
+    const historicalRows = (candidate.planRows || []).filter((row) => row?.date && row.date < resetFromDate);
+    candidate.planRows = [
+      ...historicalRows,
+      ...JSON.parse(JSON.stringify(data.mainPlan || [])),
+    ];
     candidate.extraPlanRows = [];
     candidate.modulePlans = candidate.modulePlans || {};
     Object.keys(candidate.modulePlans).forEach((date) => {
