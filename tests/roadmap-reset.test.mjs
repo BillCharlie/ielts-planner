@@ -3,22 +3,24 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import vm from "node:vm";
 
-test("continues the IELTS sequence from November 28 at one paper per day", async () => {
+test("continues IELTS from November 29 with staged weekday pacing and holiday exceptions", async () => {
   const context = { window: {} };
   vm.runInNewContext(await readFile(new URL("../plan-data.js", import.meta.url), "utf8"), context);
   const data = context.window.IELTS_PLANNER_DATA;
-  assert.equal(data.planVersion, "2026-11-28-daily-one-v45");
-  assert.equal(data.resetFromDate, "2026-11-28");
+  assert.equal(data.planVersion, "2026-11-29-staged-pace-v46");
+  assert.equal(data.resetFromDate, "2026-11-29");
   assert.equal(data.mainPlan[0].date, "2026-11-28");
-  assert.equal(data.mainPlan.at(-1).date, "2026-12-29");
+  assert.equal(data.mainPlan.at(-1).date, "2026-12-21");
   assert.equal(data.mainPlan.at(-1).trainingItems.at(-1).cambridge, "C21T4");
   assert.equal(data.autoPlan.examDate, "2027-01-15");
   assert.equal(data.autoPlan.routineStartDate, "2026-10-27", "研究阶段不应跟着 IELTS 重置");
-  assert.deepEqual(Array.from(data.autoPlan.weeklyPaperCounts), [1, 1, 1, 1, 1, 1, 1]);
+  assert.deepEqual(Array.from(data.autoPlan.weeklyPaperCounts), [2, 1, 1, 0, 1, 2, 2]);
+  assert.equal(data.autoPlan.fullPaceStartDate, "2026-12-21");
+  assert.deepEqual(Array.from(data.autoPlan.fullPaceWeeklyPaperCounts), [2, 2, 2, 1, 2, 2, 2]);
   assert.ok(data.mainPlan.at(-1).date < data.autoPlan.examDate);
-  assert.equal(data.mainPlan.every((row) => row.trainingItems.length === 1), true);
-  assert.equal(data.autoPlan.minDailyPapers, 1);
-  assert.equal(data.autoPlan.maxDailyPapers, 1);
+  assert.equal(data.mainPlan.every((row) => row.trainingItems.length <= 2), true);
+  assert.equal(data.autoPlan.minDailyPapers, 0);
+  assert.equal(data.autoPlan.maxDailyPapers, 2);
   const excluded = Array.from({ length: 20 }, (_, index) => `C${9 + Math.floor(index / 4)}T${index % 4 + 1}`);
   const expectedCodes = Array.from({ length: 52 }, (_, index) => `C${9 + Math.floor(index / 4)}T${index % 4 + 1}`)
     .filter((code) => !excluded.includes(code));
@@ -34,18 +36,34 @@ test("continues the IELTS sequence from November 28 at one paper per day", async
   const byDate = new Map(data.mainPlan.map((row) => [row.date, row]));
   for (const [date, expected] of [
     ["2026-11-28", [["C14T1", null]]],
-    ["2026-11-29", [["C14T2", null]]],
-    ["2026-12-01", [["C14T4", null]]],
-    ["2026-12-02", [["C15T1", null]]],
-    ["2026-12-13", [["C17T4", null]]],
-    ["2026-12-17", [["C18T4", null]]],
-    ["2026-12-25", [["C20T4", null]]],
-    ["2026-12-29", [["C21T4", null]]],
+    ["2026-11-29", [["C14T2", null], ["C14T3", null]]],
+    ["2026-11-30", [["C14T4", null]]],
+    ["2026-12-01", [["C15T1", null], ["C15T2", null]]],
+    ["2026-12-02", [["C15T3", null]]],
+    ["2026-12-03", []],
+    ["2026-12-04", [["C15T4", null], ["C16T1", null]]],
+    ["2026-12-08", [["C17T3", null]]],
+    ["2026-12-09", []],
+    ["2026-12-15", [["C19T4", null]]],
+    ["2026-12-16", []],
+    ["2026-12-20", [["C21T2", null], ["C21T3", null]]],
+    ["2026-12-21", [["C21T4", null]]],
   ]) {
     const row = byDate.get(date);
     assert.deepEqual(Array.from(row.trainingItems, (item) => [item.cambridge, item.preferredHour]), expected, date);
-    assert.match(row.limits, /预留4小时/, date);
+    if (expected.length) assert.match(row.limits, /预留(?:4|8)小时/, date);
+    else assert.match(row.limits, /当日不排 IELTS/, date);
   }
+
+  assert.deepEqual(
+    Object.fromEntries(Object.entries(data.autoPlan.dailyPaperCounts)),
+    {
+      "2026-11-28": 1, "2026-11-29": 2, "2026-11-30": 1,
+      "2026-12-01": 2, "2026-12-02": 1, "2026-12-03": 0,
+      "2026-12-25": 0, "2026-12-26": 1, "2026-12-27": 1,
+      "2027-01-01": 0, "2027-01-02": 0, "2027-01-03": 1, "2027-01-04": 0,
+    },
+  );
 
   // 旅行历史保留在元数据中，但新计划从旅行结束后才开始。
   assert.deepEqual(
@@ -56,7 +74,12 @@ test("continues the IELTS sequence from November 28 at one paper per day", async
 
   for (const row of data.mainPlan) {
     const weekday = new Date(`${row.date}T00:00:00Z`).getUTCDay();
-    assert.equal(row.trainingItems.length, 1, `${row.date} 固定一份`);
+    const weeklyCounts = row.date >= data.autoPlan.fullPaceStartDate
+      ? data.autoPlan.fullPaceWeeklyPaperCounts
+      : data.autoPlan.weeklyPaperCounts;
+    const configured = data.autoPlan.dailyPaperCounts[row.date] ?? weeklyCounts[weekday];
+    if (row !== data.mainPlan.at(-1)) assert.equal(row.trainingItems.length, configured, row.date);
+    else assert.ok(row.trainingItems.length <= configured, `${row.date} 题库见底后不可超排`);
     const expectedHours = data.autoPlan.dailyPreferredHours[row.date]
       || Array(row.trainingItems.length).fill(null);
     assert.deepEqual(
@@ -67,17 +90,15 @@ test("continues the IELTS sequence from November 28 at one paper per day", async
     if (weekday === 3) {
       assert.equal(row.projectType, "学务", row.date);
       assert.match(row.projectPlan, /中午坐车回中央/);
-      assert.match(row.projectPlan, /IELTS 1份（任意时段）/);
+      assert.match(row.projectPlan, row.trainingItems.length ? /IELTS 1份（任意时段）/ : /当日不排 IELTS/);
     }
     if ([2, 5].includes(weekday)) assert.equal(row.projectType, "");
     if ([1, 4, 6, 0].includes(weekday)) {
       assert.equal(row.projectType, "实验专案");
       assert.ok(data.projectCatalog.some((item) => item.id === row.projectItemId));
-      assert.match(
-        row.projectPlan,
-        /IELTS 1份（任意时段）/,
-        row.date,
-      );
+      assert.match(row.projectPlan,
+        row.trainingItems.length >= 2 ? /IELTS 2份/ : row.trainingItems.length === 1 ? /IELTS 1份/ : /当日不排 IELTS/,
+        row.date);
     }
   }
   for (const item of papers) {
@@ -123,7 +144,7 @@ test("plan migration preserves history, vocabulary and PhD records, and seeds na
   const candidate = {
     planVersion: "old", planRows: [], moduleCatalog: { 制程: [{ id: "custom", name: "My experiment" }] },
     modulePlans: { "2026-09-06": { itemId: "custom" } },
-    schedule: { "2026-09-06": { 8: "completed" }, "2026-09-13": { 8: "old plan" }, "2026-11-27": { 18: "preserved history" }, "2026-11-28": { 18: "stale new start" } },
+    schedule: { "2026-09-06": { 8: "completed" }, "2026-09-13": { 8: "old plan" }, "2026-11-27": { 18: "preserved history" }, "2026-11-28": { 18: "today stays" }, "2026-11-29": { 18: "stale new schedule" } },
     ieltsMoves: [{ id: "mv", itemId: "full-C9T3", code: "C9T3", from: "2026-09-11", to: "2026-09-20" }],
     vocabularyCards: { saved: true }, phdTracker: { saved: true }, roadmap: { tasks: { saved: true } },
   };
@@ -131,7 +152,8 @@ test("plan migration preserves history, vocabulary and PhD records, and seeds na
   assert.equal(candidate.schedule["2026-09-06"][8], "completed");
   assert.equal(candidate.schedule["2026-09-13"][8], "old plan");
   assert.equal(candidate.schedule["2026-11-27"][18], "preserved history", "11/27 及以前的记录都保留");
-  assert.equal(candidate.schedule["2026-11-28"], undefined, "重置日起的排程才重建");
+  assert.equal(candidate.schedule["2026-11-28"][18], "today stays", "11/28记录应保留");
+  assert.equal(candidate.schedule["2026-11-29"], undefined, "11/29起的排程才重建");
   assert.equal(candidate.ieltsMoves.length, 0, "regenerated plan must not keep stale reschedules");
   assert.equal(candidate.modulePlans["2026-09-06"].itemId, "custom");
 
@@ -456,15 +478,15 @@ test("renders all merged planning surfaces and persists roadmap state", async ()
   assert.match(app, /updateViaCache: "none"/);
   assert.match(app, /serviceWorkerReloading/);
   assert.match(html, /口语常用词汇/);
-  assert.match(html, /planning-tasks\.js\?v=20261125-hk-outreach/);
-  assert.match(html, /xlsx-export\.js\?v=20261125-hk-outreach/);
-  assert.match(html, /app\.js\?v=20261125-hk-outreach/);
-  assert.match(html, /ielts-moves\.js\?v=20261125-hk-outreach/);
+  assert.match(html, /planning-tasks\.js\?v=20261128-ielts-pace/);
+  assert.match(html, /xlsx-export\.js\?v=20261128-ielts-pace/);
+  assert.match(html, /app\.js\?v=20261128-ielts-pace/);
+  assert.match(html, /ielts-moves\.js\?v=20261128-ielts-pace/);
   assert.match(sw, /ielts-moves\.js/);
   for (const id of ["ieltsReschedulePanel", "rescheduleToggle", "rescheduleBody", "reschedulePendingCount"]) {
     assert.match(html, new RegExp(`id=["']${id}["']`));
   }
-  assert.match(sw, /planner-notebook-v121-hk-outreach/);
+  assert.match(sw, /planner-notebook-v122-ielts-pace/);
   assert.doesNotMatch(app, /ieltsExamCountdown|iedmsCountdown|iwnCountdown|function countdownLabel/);
   assert.match(html, /台湾四位导师申请时间线[\s\S]*2027\/03\/15/);
   const taiwanPanel = html.slice(html.indexOf('<section class="hk-application-panel tw-application-panel"'), html.indexOf('<section class="hk-application-panel eu-application-panel"'));

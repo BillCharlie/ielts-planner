@@ -1,13 +1,30 @@
 (function () {
   const startDate = "2026-11-28";
   const routineStartDate = "2026-10-27";
-  // 11/27 以前的记录保留；IELTS 从 11/28 按当前进度重新开始。
-  const resetFromDate = startDate;
+  // 11/28 的既有训练与记录保留；新节奏从 11/29 开始覆盖。
+  const resetFromDate = "2026-11-29";
   // 11/10–11/14 人在日本：雅思与实验都停。
   const travelPeriod = { startDate: "2026-11-10", endDate: "2026-11-14", label: "日本行程" };
-  // 从 11/28 起每天固定 1 份，全部标为任意时段。
-  const weeklyPaperCounts = [1, 1, 1, 1, 1, 1, 1];
-  const dailyPaperCounts = {};
+  // 12/20 前沿用较轻节奏：周一／二／四各1份，周三不排，周五／六／日各2份。
+  const weeklyPaperCounts = [2, 1, 1, 0, 1, 2, 2];
+  // 12/16 所在周结束后提速：12/21 起周三1份，其余每天2份。
+  const fullPaceStartDate = "2026-12-21";
+  const fullPaceWeeklyPaperCounts = [2, 2, 2, 1, 2, 2, 2];
+  const dailyPaperCounts = {
+    "2026-11-28": 1,
+    "2026-11-29": 2,
+    "2026-11-30": 1,
+    "2026-12-01": 2,
+    "2026-12-02": 1,
+    "2026-12-03": 0,
+    "2026-12-25": 0,
+    "2026-12-26": 1,
+    "2026-12-27": 1,
+    "2027-01-01": 0,
+    "2027-01-02": 0,
+    "2027-01-03": 1,
+    "2027-01-04": 0,
+  };
   const dailyPreferredHours = {};
   const dailyPreferredPeriods = {};
   // 11/27 以前已经排过的 C9-C13 保留历史，不再重复排入新队列。
@@ -42,7 +59,8 @@
   for (let date = startDate; nextTest < testBank.length; date = addDays(date, 1)) {
     const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
     const traveling = date >= travelPeriod.startDate && date <= travelPeriod.endDate;
-    const count = traveling ? 0 : dailyPaperCounts[date] ?? weeklyPaperCounts[weekday];
+    const weeklyCounts = date >= fullPaceStartDate ? fullPaceWeeklyPaperCounts : weeklyPaperCounts;
+    const count = traveling ? 0 : dailyPaperCounts[date] ?? weeklyCounts[weekday];
     const row = {
       id: `auto-${date}`, date,
       weekday: ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][weekday],
@@ -132,10 +150,10 @@
   }
 
   window.IELTS_PLANNER_DATA = {
-    generatedAt: "2026-11-24T00:00:00.000+08:00",
-    source: "IELTS 从 11/28 按现有进度重新开始，由 C14T1 连续排到 C21T4；每天固定一份，全部标记为任意时段，每份预留4小时。预计考试日调整为 2027/1/15。",
+    generatedAt: "2026-11-28T00:00:00.000+08:00",
+    source: "IELTS 保留11/28的C14T1，从11/29继续排到C21T4。12/20前周一／二／四各1份、周三不排、周五／六／日各2份；12/21起周三1份、其余每天2份，并套用圣诞与元旦休息例外。全部为任意时段，每份预留4小时。",
     mainPlan, dailyTemplates: [], projectCatalog,
-    autoPlan: { startDate, routineStartDate, endDate: mainPlan.at(-1).date, examDate: "2027-01-15", travelPeriod, weeklyPaperCounts, dailyPaperCounts, dailyPreferredHours, dailyPreferredPeriods, minDailyPapers: 1, maxDailyPapers: 1 },
+    autoPlan: { startDate, resetFromDate, routineStartDate, endDate: mainPlan.at(-1).date, examDate: "2027-01-15", travelPeriod, weeklyPaperCounts, fullPaceStartDate, fullPaceWeeklyPaperCounts, dailyPaperCounts, dailyPreferredHours, dailyPreferredPeriods, minDailyPapers: 0, maxDailyPapers: 2 },
     researchPhases: [
       { name: "Raith 学习", startDate: routineStartDate, endDate: "2026-11-02", activeDays: 7 },
       { name: "EBeam Fin 实验", startDate: "2026-11-03", endDate: "2026-11-28", activeDays: 21 },
@@ -145,7 +163,7 @@
       excludedCodes, scheduled: nextTest, scheduledSlots: nextTest,
       scheduledCodes: testBank.map((item) => item.code), remainingCodes: [], retakeCodes: [],
     },
-    planVersion: "2026-11-28-daily-one-v45",
+    planVersion: "2026-11-29-staged-pace-v46",
     resetFromDate,
   };
 })();

@@ -1,15 +1,15 @@
-const CACHE_NAME = "planner-notebook-v121-hk-outreach";
+const CACHE_NAME = "planner-notebook-v122-ielts-pace";
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=20261125-hk-outreach",
-  "./app.js?v=20261125-hk-outreach",
-  "./planning-tasks.js?v=20261125-hk-outreach",
-  "./ielts-moves.js?v=20261125-hk-outreach",
-  "./eu-radar.js?v=20261125-hk-outreach",
-  "./xlsx-export.js?v=20261125-hk-outreach",
+  "./styles.css?v=20261128-ielts-pace",
+  "./app.js?v=20261128-ielts-pace",
+  "./planning-tasks.js?v=20261128-ielts-pace",
+  "./ielts-moves.js?v=20261128-ielts-pace",
+  "./eu-radar.js?v=20261128-ielts-pace",
+  "./xlsx-export.js?v=20261128-ielts-pace",
   "./config.js",
-  "./plan-data.js?v=20261125-hk-outreach",
+  "./plan-data.js?v=20261128-ielts-pace",
   "./manifest.webmanifest",
   "./icon.svg",
   "./icon-192.png",
