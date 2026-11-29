@@ -3550,11 +3550,13 @@
     const planVersion = data.planVersion || "";
     if (!planVersion || candidate.planVersion === planVersion) return candidate;
     const resetFromDate = data.resetFromDate || "2026-06-02";
+    const recordStartDate = data.recordStartDate || resetFromDate;
+    const shouldDiscardDatedState = (date) => date < recordStartDate || date >= resetFromDate;
     candidate.planRows = JSON.parse(JSON.stringify(data.mainPlan || []));
     candidate.extraPlanRows = [];
     candidate.modulePlans = candidate.modulePlans || {};
     Object.keys(candidate.modulePlans).forEach((date) => {
-      delete candidate.modulePlans[date];
+      if (shouldDiscardDatedState(date)) delete candidate.modulePlans[date];
     });
     candidate.moduleCatalog ||= {};
     for (const item of data.projectCatalog || []) {
@@ -3571,16 +3573,16 @@
     candidate.roadmap = candidate.roadmap || defaultRoadmapState();
     ensureAcademicCatalog(candidate);
     Object.keys(candidate.schedule || {}).forEach((date) => {
-      delete candidate.schedule[date];
+      if (shouldDiscardDatedState(date)) delete candidate.schedule[date];
     });
     Object.keys(candidate.planOverrides || {}).forEach((date) => {
-      delete candidate.planOverrides[date];
+      if (shouldDiscardDatedState(date)) delete candidate.planOverrides[date];
     });
     Object.keys(candidate.savedSlots || {}).forEach((date) => {
-      delete candidate.savedSlots[date];
+      if (shouldDiscardDatedState(date)) delete candidate.savedSlots[date];
     });
     Object.keys(candidate.optionalPools || {}).forEach((date) => {
-      delete candidate.optionalPools[date];
+      if (shouldDiscardDatedState(date)) delete candidate.optionalPools[date];
     });
     // planRows are replaced wholesale, so every reschedule points at a day that
     // no longer exists. Keeping any would leave phantom papers in the pool.

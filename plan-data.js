@@ -1,8 +1,9 @@
 (function () {
   const startDate = "2026-11-29";
   const routineStartDate = "2026-10-27";
-  // 11/28 不排训练；旧日程全部清空，新节奏从 11/29 开始。
-  const resetFromDate = "2026-11-29";
+  // 11/29 已完成 C11T1；保留当天记录，11/30 起按顺延后的队列重建。
+  const recordStartDate = "2026-11-29";
+  const resetFromDate = "2026-11-30";
   // 11/10–11/14 人在日本：雅思与实验都停。
   const travelPeriod = { startDate: "2026-11-10", endDate: "2026-11-14", label: "日本行程" };
   // 12/20 前沿用较轻节奏：周一／二／四各1份，周三不排，周五／六／日各2份。
@@ -11,7 +12,7 @@
   const fullPaceStartDate = "2026-12-21";
   const fullPaceWeeklyPaperCounts = [2, 2, 2, 1, 2, 2, 2];
   const dailyPaperCounts = {
-    "2026-11-29": 2,
+    "2026-11-29": 1,
     "2026-11-30": 1,
     "2026-12-01": 2,
     "2026-12-02": 1,
@@ -150,9 +151,9 @@
 
   window.IELTS_PLANNER_DATA = {
     generatedAt: "2026-11-28T00:00:00.000+08:00",
-    source: "11/28不排IELTS，并清除截至11/28的旧日程；从11/29以C11T1重新开始，连续排到C21T4。12/20前周一／二／四各1份、周三不排、周五／六／日各2份；12/21起周三1份、其余每天2份，并套用圣诞与元旦休息例外。全部为任意时段，每份预留4小时。",
+    source: "11/29只保留已完成的C11T1；C11T2起依原每日份数规则整体顺延。12/20前周一／二／四各1份、周三不排、周五／六／日各2份；12/21起周三1份、其余每天2份，并套用圣诞与元旦休息例外。全部为任意时段，每份预留4小时。",
     mainPlan, dailyTemplates: [], projectCatalog,
-    autoPlan: { startDate, resetFromDate, routineStartDate, endDate: mainPlan.at(-1).date, examDate: "2027-01-15", travelPeriod, weeklyPaperCounts, fullPaceStartDate, fullPaceWeeklyPaperCounts, dailyPaperCounts, dailyPreferredHours, dailyPreferredPeriods, minDailyPapers: 0, maxDailyPapers: 2 },
+    autoPlan: { startDate, recordStartDate, resetFromDate, routineStartDate, endDate: mainPlan.at(-1).date, examDate: "2027-01-15", travelPeriod, weeklyPaperCounts, fullPaceStartDate, fullPaceWeeklyPaperCounts, dailyPaperCounts, dailyPreferredHours, dailyPreferredPeriods, minDailyPapers: 0, maxDailyPapers: 2 },
     researchPhases: [
       { name: "Raith 学习", startDate: routineStartDate, endDate: "2026-11-02", activeDays: 7 },
       { name: "EBeam Fin 实验", startDate: "2026-11-03", endDate: "2026-11-28", activeDays: 21 },
@@ -162,7 +163,8 @@
       excludedCodes, scheduled: nextTest, scheduledSlots: nextTest,
       scheduledCodes: testBank.map((item) => item.code), remainingCodes: [], retakeCodes: [],
     },
-    planVersion: "2026-11-29-c11-clean-history-v48",
+    planVersion: "2026-11-29-c11t1-done-v49",
+    recordStartDate,
     resetFromDate,
   };
 })();

@@ -1,15 +1,15 @@
-const CACHE_NAME = "planner-notebook-v125-phd-targets";
+const CACHE_NAME = "planner-notebook-v126-c11t1-shift";
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=20261129-phd-targets",
-  "./app.js?v=20261129-phd-targets",
-  "./planning-tasks.js?v=20261129-phd-targets",
-  "./ielts-moves.js?v=20261129-phd-targets",
-  "./eu-radar.js?v=20261129-phd-targets",
-  "./xlsx-export.js?v=20261129-phd-targets",
+  "./styles.css?v=20261129-c11t1-shift",
+  "./app.js?v=20261129-c11t1-shift",
+  "./planning-tasks.js?v=20261129-c11t1-shift",
+  "./ielts-moves.js?v=20261129-c11t1-shift",
+  "./eu-radar.js?v=20261129-c11t1-shift",
+  "./xlsx-export.js?v=20261129-c11t1-shift",
   "./config.js",
-  "./plan-data.js?v=20261129-phd-targets",
+  "./plan-data.js?v=20261129-c11t1-shift",
   "./manifest.webmanifest",
   "./icon.svg",
   "./icon-192.png",

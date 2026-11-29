@@ -7,10 +7,11 @@ test("continues IELTS from November 29 with staged weekday pacing and holiday ex
   const context = { window: {} };
   vm.runInNewContext(await readFile(new URL("../plan-data.js", import.meta.url), "utf8"), context);
   const data = context.window.IELTS_PLANNER_DATA;
-  assert.equal(data.planVersion, "2026-11-29-c11-clean-history-v48");
-  assert.equal(data.resetFromDate, "2026-11-29");
+  assert.equal(data.planVersion, "2026-11-29-c11t1-done-v49");
+  assert.equal(data.recordStartDate, "2026-11-29");
+  assert.equal(data.resetFromDate, "2026-11-30");
   assert.equal(data.mainPlan[0].date, "2026-11-29");
-  assert.equal(data.mainPlan.at(-1).date, "2026-12-30");
+  assert.equal(data.mainPlan.at(-1).date, "2026-12-31");
   assert.equal(data.mainPlan.at(-1).trainingItems.at(-1).cambridge, "C21T4");
   assert.equal(data.autoPlan.examDate, "2027-01-15");
   assert.equal(data.autoPlan.routineStartDate, "2026-10-27", "研究阶段不应跟着 IELTS 重置");
@@ -35,22 +36,23 @@ test("continues IELTS from November 29 with staged weekday pacing and holiday ex
 
   const byDate = new Map(data.mainPlan.map((row) => [row.date, row]));
   for (const [date, expected] of [
-    ["2026-11-29", [["C11T1", null], ["C11T2", null]]],
-    ["2026-11-30", [["C11T3", null]]],
-    ["2026-12-01", [["C11T4", null], ["C12T1", null]]],
-    ["2026-12-02", [["C12T2", null]]],
+    ["2026-11-29", [["C11T1", null]]],
+    ["2026-11-30", [["C11T2", null]]],
+    ["2026-12-01", [["C11T3", null], ["C11T4", null]]],
+    ["2026-12-02", [["C12T1", null]]],
     ["2026-12-03", []],
-    ["2026-12-04", [["C12T3", null], ["C12T4", null]]],
-    ["2026-12-08", [["C14T2", null]]],
+    ["2026-12-04", [["C12T2", null], ["C12T3", null]]],
+    ["2026-12-08", [["C14T1", null]]],
     ["2026-12-09", []],
-    ["2026-12-15", [["C16T3", null]]],
+    ["2026-12-15", [["C16T2", null]]],
     ["2026-12-16", []],
-    ["2026-12-21", [["C18T3", null], ["C18T4", null]]],
+    ["2026-12-21", [["C18T2", null], ["C18T3", null]]],
     ["2026-12-25", []],
-    ["2026-12-26", [["C20T2", null]]],
-    ["2026-12-27", [["C20T3", null]]],
-    ["2026-12-29", [["C21T2", null], ["C21T3", null]]],
-    ["2026-12-30", [["C21T4", null]]],
+    ["2026-12-26", [["C20T1", null]]],
+    ["2026-12-27", [["C20T2", null]]],
+    ["2026-12-29", [["C21T1", null], ["C21T2", null]]],
+    ["2026-12-30", [["C21T3", null]]],
+    ["2026-12-31", [["C21T4", null]]],
   ]) {
     const row = byDate.get(date);
     assert.deepEqual(Array.from(row.trainingItems, (item) => [item.cambridge, item.preferredHour]), expected, date);
@@ -61,7 +63,7 @@ test("continues IELTS from November 29 with staged weekday pacing and holiday ex
   assert.deepEqual(
     Object.fromEntries(Object.entries(data.autoPlan.dailyPaperCounts)),
     {
-      "2026-11-29": 2, "2026-11-30": 1,
+      "2026-11-29": 1, "2026-11-30": 1,
       "2026-12-01": 2, "2026-12-02": 1, "2026-12-03": 0,
       "2026-12-25": 0, "2026-12-26": 1, "2026-12-27": 1,
       "2027-01-01": 0, "2027-01-02": 0, "2027-01-03": 1, "2027-01-04": 0,
@@ -128,7 +130,7 @@ test("continues IELTS from November 29 with staged weekday pacing and holiday ex
   );
 });
 
-test("plan migration clears old dated records, preserves vocabulary and PhD records, and seeds named projects once", async () => {
+test("plan migration preserves November 29 completion while rebuilding later dates", async () => {
   const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
   const context = { window: {} };
   vm.runInNewContext(await readFile(new URL("../plan-data.js", import.meta.url), "utf8"), context);
@@ -142,24 +144,26 @@ test("plan migration clears old dated records, preserves vocabulary and PhD reco
       { id: "old-history", date: "2026-11-27", cambridge: "C13T4", trainingItems: [] },
       { id: "today", date: "2026-11-28", cambridge: "C14T1", trainingItems: [] },
       { id: "stale", date: "2026-11-29", cambridge: "C14T2", trainingItems: [] },
+      { id: "future", date: "2026-11-30", cambridge: "C14T3", trainingItems: [] },
     ], moduleCatalog: { 制程: [{ id: "custom", name: "My experiment" }] },
-    modulePlans: { "2026-09-06": { itemId: "custom" }, "2026-11-28": { itemId: "routine-ebeam-fin" } },
-    schedule: { "2026-09-06": { 8: "completed" }, "2026-09-13": { 8: "old plan" }, "2026-11-27": { 18: "preserved history" }, "2026-11-28": { 18: "today stays" }, "2026-11-29": { 18: "stale new schedule" } },
-    planOverrides: { "2026-11-27": { title: "old" } },
-    savedSlots: { "2026-11-28": { 18: "old" } },
-    optionalPools: { "2026-11-27": [{ id: "old-pool" }] },
+    modulePlans: { "2026-09-06": { itemId: "custom" }, "2026-11-28": { itemId: "routine-ebeam-fin" }, "2026-11-29": { itemId: "routine-experiment" } },
+    schedule: { "2026-09-06": { 8: "completed" }, "2026-11-28": { 18: "old" }, "2026-11-29": { 18: "completed C11T1" }, "2026-11-30": { 18: "stale future" } },
+    planOverrides: { "2026-11-28": { title: "old" }, "2026-11-29": { title: "today" }, "2026-11-30": { title: "future" } },
+    savedSlots: { "2026-11-28": { 18: "old" }, "2026-11-29": { 18: "today" }, "2026-11-30": { 18: "future" } },
+    optionalPools: { "2026-11-28": [{ id: "old-pool" }], "2026-11-29": [{ id: "today-pool" }], "2026-11-30": [{ id: "future-pool" }] },
     ieltsMoves: [{ id: "mv", itemId: "full-C9T3", code: "C9T3", from: "2026-09-11", to: "2026-09-20" }],
     vocabularyCards: { saved: true }, phdTracker: { saved: true }, roadmap: { tasks: { saved: true } },
   };
   migrate(candidate);
-  assert.deepEqual(Object.keys(candidate.schedule), [], "截至11/28的旧日历与未来旧排程都应清空");
-  assert.deepEqual(Object.keys(candidate.planOverrides), []);
-  assert.deepEqual(Object.keys(candidate.savedSlots), []);
-  assert.deepEqual(Object.keys(candidate.optionalPools), []);
+  assert.deepEqual(Object.keys(candidate.schedule), ["2026-11-29"], "只保留11/29当天完成记录");
+  assert.equal(candidate.schedule["2026-11-29"][18], "completed C11T1");
+  assert.deepEqual(Object.keys(candidate.planOverrides), ["2026-11-29"]);
+  assert.deepEqual(Object.keys(candidate.savedSlots), ["2026-11-29"]);
+  assert.deepEqual(Object.keys(candidate.optionalPools), ["2026-11-29"]);
   assert.equal(candidate.ieltsMoves.length, 0, "regenerated plan must not keep stale reschedules");
-  assert.equal(candidate.planRows.some((row) => ["old-history", "today", "stale"].includes(row.id)), false, "旧总体计划行应全部清除");
+  assert.equal(candidate.planRows.some((row) => ["old-history", "today", "stale", "future"].includes(row.id)), false, "旧总体计划行应全部替换");
   assert.equal(candidate.planRows[0].date, "2026-11-29", "11/28当天不安排训练");
-  assert.equal(candidate.planRows.find((row) => row.date === "2026-11-29").cambridge, "C11T1 + C11T2");
+  assert.equal(candidate.planRows.find((row) => row.date === "2026-11-29").cambridge, "C11T1");
   assert.equal(candidate.modulePlans["2026-09-06"], undefined);
   assert.equal(candidate.modulePlans["2026-11-28"], undefined, "11/28当天不保留旧实验安排");
   assert.equal(candidate.modulePlans["2026-11-29"].itemId, "routine-experiment");
@@ -490,15 +494,15 @@ test("renders all merged planning surfaces and persists roadmap state", async ()
   assert.match(app, /updateViaCache: "none"/);
   assert.match(app, /serviceWorkerReloading/);
   assert.match(html, /口语常用词汇/);
-  assert.match(html, /planning-tasks\.js\?v=20261129-phd-targets/);
-  assert.match(html, /xlsx-export\.js\?v=20261129-phd-targets/);
-  assert.match(html, /app\.js\?v=20261129-phd-targets/);
-  assert.match(html, /ielts-moves\.js\?v=20261129-phd-targets/);
+  assert.match(html, /planning-tasks\.js\?v=20261129-c11t1-shift/);
+  assert.match(html, /xlsx-export\.js\?v=20261129-c11t1-shift/);
+  assert.match(html, /app\.js\?v=20261129-c11t1-shift/);
+  assert.match(html, /ielts-moves\.js\?v=20261129-c11t1-shift/);
   assert.match(sw, /ielts-moves\.js/);
   for (const id of ["ieltsReschedulePanel", "rescheduleToggle", "rescheduleBody", "reschedulePendingCount"]) {
     assert.match(html, new RegExp(`id=["']${id}["']`));
   }
-  assert.match(sw, /planner-notebook-v125-phd-targets/);
+  assert.match(sw, /planner-notebook-v126-c11t1-shift/);
   assert.doesNotMatch(app, /ieltsExamCountdown|iedmsCountdown|iwnCountdown|function countdownLabel/);
   assert.match(html, /台湾四位导师申请时间线[\s\S]*2027\/03\/15/);
   const taiwanPanel = html.slice(html.indexOf('<section class="hk-application-panel tw-application-panel"'), html.indexOf('<section class="hk-application-panel eu-application-panel"'));
