@@ -5,7 +5,7 @@
 ## 主要页面
 
 - **研究路线**：老师沟通节点、GaN FinFET 研究 Gate、台湾／HK／欧洲申请 Gate、可勾选月度甘特任务表、IELTS、IEDMS / IWN 与 Plan A / B。
-- **PhD 申请**：独立栏目，按 HK、TW、EU 分区，再按学校／机构与导师管理；台湾默认名单固定为清大黄敬源、交大吴添立、交大李义明、台大吴肇欣，海外固定为 HKUST Kevin Chen、PolyU Yi Zhang、EPFL Elison Matioli、Padua Matteo Meneghini、Bristol Matthew Smith／Martin Kuball 与 Ghent Benoit Bakeroot（BESCAPE DC6）。
+- **PhD 申请**：独立栏目，按 HK、TW、EU 分区，再按学校／机构与导师管理；台湾默认名单固定为清大黄敬源、交大吴添立、交大李义明、台大吴肇欣。海外保留原有 HKUST、PolyU、EPFL、Padua、Bristol 与 Ghent 目标及既定时间，并新增 Glasgow David Moran／Edward Wasige、Twente Ray Hueting、IMiF Andrzej Taube、SDU Samaneh Sharbati、Chalmers Niklas Rorsman、Valencia Enrique Maset、IMB-CNM Xavier Perpiñà。
 - **日历**：按小时安排 06:00–24:00 的任务。
 - **总体计划**：建立日期后，可编辑、复制、插入、删除与延伸计划行。
 
@@ -13,9 +13,9 @@
 
 PhD 申请追踪可在每个地区自行新增或删除学校，并在学校下新增或删除导师。每位导师都有可编辑的 Email、对应 CV 完成勾选和状态栏；状态包括研究中、准备联系、已联系、待回复、准备申请、已送出、面试、Offer 与暂停。
 
-研究路线中的 Gate 以甘特图呈现：研究与申请分成上下两条泳道，共用 2026/09—2027/06 的月份刻度。条带表示准备／执行区间，末端菱形表示 Gate 截止点；HK 与欧洲的重叠申请期会在同一申请泳道中错层显示。EPFL 与 Ghent 已提交；12/10 只先提交 Bristol Martin Kuball，Matthew Smith 作为同组备选暂缓；12/15 提交 HKUST Kevin Chen 与 PolyU Yi Zhang 的导师材料。
+研究路线中的 Gate 以甘特图呈现：研究与申请分成上下两条泳道，共用 2026/09—2027/06 的月份刻度。条带表示准备／执行区间，末端菱形表示 Gate 截止点；HK 与欧洲的重叠申请期会在同一申请泳道中错层显示。EPFL 与 Ghent 已提交；12/10 Bristol Martin Kuball、12/15 HK 两位、12/22 Padua 等原定日期不变。新增队列依硬截止、资金窗口与联系前置条件排序，并将 Glasgow 1/31 奖学金流程拆成导师确认、正式申请、推荐信检查与截止节点。
 
-PhD 申请页的香港时间线只保留 HKUST Kevin Chen 与 PolyU Yi Zhang；欧洲时间线保留 EPFL Matioli、Padua Meneghini、Bristol Matthew Smith／Martin Kuball 与 Ghent Bakeroot DC6。Smith 与 Kuball 同属 CDTR，因此 12/10 只先寄 Kuball；页面同时区分官方硬截止、内部目标与预计日期。
+PhD 申请页的香港时间线只保留 HKUST Kevin Chen 与 PolyU Yi Zhang；欧洲时间线保留原五位并加入八位新增教授。Smith 与 Kuball 同属 CDTR，因此 12/10 只先寄 Kuball；Glasgow 则先联系 Moran，Wasige 仅在 Moran 没有正面回覆或方向不合时启动。页面同时区分官方硬截止、内部目标、条件备选与预计日期。
 
 IEDMS 与 IWN 两项投稿均已接受，目前追踪的是 poster、现场表达与参会节点。
 

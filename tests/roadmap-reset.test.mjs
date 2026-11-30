@@ -216,7 +216,10 @@ test("migrates the advisor tracker to fixed overseas and Taiwan targets", async 
   ]));
   assert.deepEqual(Array.from(seededByRegion.hk).filter((id) => id.startsWith("hk-adv-")), ["hk-adv-hkust-kevin", "hk-adv-polyu-yizhang"]);
   assert.deepEqual(Array.from(seededByRegion.eu).sort(), [
-    "eu-adv-be-bakeroot", "eu-adv-ch-matioli", "eu-adv-it-meneghini", "eu-adv-uk-martin-kuball", "eu-adv-uk-matthew-smith",
+    "eu-adv-be-bakeroot", "eu-adv-ch-matioli", "eu-adv-dk-samaneh-sharbati", "eu-adv-es-enrique-maset",
+    "eu-adv-es-xavier-perpina", "eu-adv-it-meneghini", "eu-adv-nl-ray-hueting", "eu-adv-pl-andrzej-taube",
+    "eu-adv-se-niklas-rorsman", "eu-adv-uk-david-moran", "eu-adv-uk-edward-wasige",
+    "eu-adv-uk-martin-kuball", "eu-adv-uk-matthew-smith",
   ]);
   assert.deepEqual(Array.from(seededByRegion.tw).filter((id) => id.startsWith("tw-adv-")).sort(), [
     "tw-adv-nthu-kywong", "tw-adv-ntu-chwu", "tw-adv-nycu-tlwu", "tw-adv-nycu-ymli",
@@ -234,7 +237,7 @@ test("migrates the advisor tracker to fixed overseas and Taiwan targets", async 
   const bakeroot = candidate.phdTracker.regions.find((region) => region.id === "eu").schools
     .flatMap((school) => school.advisors).find((advisor) => advisor.id === "eu-adv-be-bakeroot");
   assert.equal(bakeroot.status, "已送出");
-  assert.equal(candidate.phdTargetPortfolioVersion, 3);
+  assert.equal(candidate.phdTargetPortfolioVersion, 4);
 });
 
 test("renders all merged planning surfaces and persists roadmap state", async () => {
@@ -260,7 +263,7 @@ test("renders all merged planning surfaces and persists roadmap state", async ()
   }
   assert.doesNotMatch(app, /phdRegionList/);
   assert.match(html, /id="hkApplicationTimelineTitle"/);
-  // 海外申请固定七位，香港严格收敛为两位。
+  // 香港严格收敛为两位；欧洲保留原五位，并加入八位新增教授。
   assert.match(html, /HK 提醒：[\s\S]*TW 提醒：/);
   assert.match(html, /香港只保留两位目标[\s\S]*Kevin J\. Chen[\s\S]*Yi Zhang/);
   const hkPanel = html.slice(html.indexOf('<section class="hk-application-panel"'), html.indexOf('<section class="hk-application-panel tw-application-panel"'));
@@ -270,8 +273,12 @@ test("renders all merged planning surfaces and persists roadmap state", async ()
   assert.match(app, /FOREIGN_TARGET_ADVISOR_IDS[\s\S]*hk-adv-hkust-kevin[\s\S]*hk-adv-polyu-yizhang/);
   assert.match(app, /function migratePhdTargetPortfolio/);
   assert.match(app, /function seedPhdAdvisors/);
-  // 欧洲五位固定目标与官方／预计时间必须清楚区分。
-  for (const advisor of ["Elison Matioli", "Matteo Meneghini", "Matthew Smith", "Martin Kuball", "Benoit Bakeroot"]) {
+  // 欧洲原定五位与新增八位都必须显示，且官方／预计时间清楚区分。
+  for (const advisor of [
+    "Elison Matioli", "Matteo Meneghini", "Matthew Smith", "Martin Kuball", "Benoit Bakeroot",
+    "David Moran", "Edward Wasige", "Ray J. E. Hueting", "Andrzej Taube", "Samaneh Sharbati",
+    "Enrique Maset Sancho", "Niklas Rorsman", "Xavier Perpiñà",
+  ]) {
     assert.match(html, new RegExp(advisor));
   }
   assert.match(html, /2026\/11\/24 · DONE[\s\S]*EPFL 已寄出/);
@@ -324,13 +331,23 @@ test("renders all merged planning surfaces and persists roadmap state", async ()
   assert.match(app, /date: "2026-12-15"[\s\S]{0,100}who: "Kevin J\. Chen/);
   assert.match(app, /date: "2026-12-15"[\s\S]{0,100}who: "Yi Zhang/);
   assert.match(app, /date: "2026-12-22"[\s\S]{0,100}who: "Matteo Meneghini/);
+  assert.match(app, /date: "2026-12-02"[\s\S]{0,100}who: "David Moran/);
+  assert.match(app, /date: "2026-12-07"[\s\S]{0,100}who: "Ray Hueting/);
+  assert.match(app, /date: "2026-12-08"[\s\S]{0,100}who: "Andrzej Taube/);
+  assert.match(app, /date: "2026-12-16"[\s\S]{0,100}who: "Edward Wasige/);
+  assert.match(app, /date: "2026-12-17"[\s\S]{0,100}who: "Samaneh Sharbati/);
+  assert.match(app, /date: "2026-12-18"[\s\S]{0,100}who: "Enrique Maset/);
+  assert.match(app, /date: "2027-01-05"[\s\S]{0,100}who: "Niklas Rorsman/);
+  assert.match(app, /date: "2027-01-07"[\s\S]{0,100}who: "Xavier Perpiñà/);
+  assert.match(app, /Edward Wasige[\s\S]{0,350}条件备选/);
+  assert.match(app, /eu:glasgow-scholarship-deadline-v1[\s\S]{0,180}date: "2027-01-31"/);
   assert.match(app, /id: "eu:epfl-sent-v2"[\s\S]{0,180}done: true[\s\S]{0,220}replaces: \["eu:epfl-round1-v1", "eu:epfl-round2-v1"\]/);
   assert.match(app, /id: "eu:dc6-sent-v3"[\s\S]{0,180}done: true/);
   assert.match(app, /id: "eu:bristol-kuball-submit-v1"[\s\S]{0,180}date: "2026-12-10"/);
   assert.doesNotMatch(app, /id: "eu:bristol-smith-submit-v2"[\s\S]{0,180}date: "2026-12-10"/);
   assert.match(app, /id: "hk:email-kevin-v2"[\s\S]{0,180}date: "2026-12-15"/);
   assert.match(app, /id: "hk:email-yi-v2"[\s\S]{0,180}date: "2026-12-15"/);
-  assert.match(app, /schools: \["EPFL", "University of Padua", "University of Bristol", "Ghent University"\]/);
+  assert.match(app, /schools: \["EPFL", "University of Padua", "University of Bristol", "Ghent University", "University of Glasgow", "University of Twente", "Lukasiewicz-IMiF"/);
   assert.match(sw, /eu-radar\.js/);
   // 台湾默认名单严格限为四位，并按 NTHU → NYCU → NTU 显示学校。
   assert.match(app, /schools: \["NTHU", "NYCU", "NTU"\]/);
@@ -414,7 +431,7 @@ test("renders all merged planning surfaces and persists roadmap state", async ()
   assert.match(styles, /\.vertical-gantt-cell\.ielts \{[\s\S]*?var\(--track-ielts\)/);
   assert.match(app, /data-track="research"[\s\S]*data-track="external"[\s\S]*data-track="application"[\s\S]*data-track="ielts"/);
   assert.match(html, /<th colspan="8">/);
-  // 七位目标的里程碑要同时供月计划与日计划使用。
+  // 原定目标与新增队列的里程碑都要同时供月计划与日计划使用。
   assert.match(app, /APPLICATION_MILESTONES[\s\S]*eu:dc6-deadline-v1[\s\S]*date: "2026-12-15"/);
   assert.match(app, /APPLICATION_MILESTONES[\s\S]*hk:hkust-deadline-v2[\s\S]*date: "2027-06-01"/);
   assert.match(app, /sharedDayMarkup\(item\.date, "application"\)/);
@@ -494,15 +511,15 @@ test("renders all merged planning surfaces and persists roadmap state", async ()
   assert.match(app, /updateViaCache: "none"/);
   assert.match(app, /serviceWorkerReloading/);
   assert.match(html, /口语常用词汇/);
-  assert.match(html, /planning-tasks\.js\?v=20261129-c11t1-shift/);
-  assert.match(html, /xlsx-export\.js\?v=20261129-c11t1-shift/);
-  assert.match(html, /app\.js\?v=20261129-c11t1-shift/);
-  assert.match(html, /ielts-moves\.js\?v=20261129-c11t1-shift/);
+  assert.match(html, /planning-tasks\.js\?v=20261130-professor-queue/);
+  assert.match(html, /xlsx-export\.js\?v=20261130-professor-queue/);
+  assert.match(html, /app\.js\?v=20261130-professor-queue/);
+  assert.match(html, /ielts-moves\.js\?v=20261130-professor-queue/);
   assert.match(sw, /ielts-moves\.js/);
   for (const id of ["ieltsReschedulePanel", "rescheduleToggle", "rescheduleBody", "reschedulePendingCount"]) {
     assert.match(html, new RegExp(`id=["']${id}["']`));
   }
-  assert.match(sw, /planner-notebook-v126-c11t1-shift/);
+  assert.match(sw, /planner-notebook-v127-professor-queue/);
   assert.doesNotMatch(app, /ieltsExamCountdown|iedmsCountdown|iwnCountdown|function countdownLabel/);
   assert.match(html, /台湾四位导师申请时间线[\s\S]*2027\/03\/15/);
   const taiwanPanel = html.slice(html.indexOf('<section class="hk-application-panel tw-application-panel"'), html.indexOf('<section class="hk-application-panel eu-application-panel"'));

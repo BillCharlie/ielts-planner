@@ -18,7 +18,7 @@
   const APPLICATION_GATES = [
     { id: "a1", code: "A1", name: "Immediate EU Deadlines", date: "2026-12-15", displayDate: "EPFL／Ghent 已提交 · 12/15 Ghent 截止确认", proof: "EPFL EDEE 与 BESCAPE DC6 均已送出；保存寄件记录并追踪回信或补件", pass: "两项近期申请都已完成，转入追踪状态", miss: "DC6 12/15 前仍须确认附件完整与申请已寄达" },
     { id: "a4", code: "A4", name: "HK Target Pair", date: "2027-06-01", displayDate: "12/15 Kevin＋Yi 导师材料 · 1月底正式申请", proof: "普通博士路线，不参加HKPFS；两位导师各有独立CV、研究匹配页与定制联系信", pass: "12/15完成两位导师材料提交，雅思出分后1月底正式申请；5/31与6/01只作最终截止", miss: "不再扩充其他香港目标，也不等待最终截止才联系导师" },
-    { id: "a2", code: "A2", name: "Europe Target Portfolio", date: "2027-05-20", displayDate: "Matioli／Bakeroot 已交 · 12/10 Kuball", proof: "EPFL与Ghent已提交；Bristol先投Kuball，Smith保留备选，Padua另行准备", pass: "按已完成EPFL／Ghent→12/10 Kuball→Padua的顺序推进", miss: "Smith与Kuball同属CDTR，不同时寄出方向不同的两封申请" },
+    { id: "a2", code: "A2", name: "Europe Target Portfolio", date: "2027-05-20", displayDate: "固定日期不变 · 新增老师依窗口插入", proof: "EPFL与Ghent已提交；Kuball、HK、Padua沿用既定时间；新增老师依硬截止、资金窗口与联系前置条件推进", pass: "先处理Glasgow奖学金链，再推进Twente／IMiF及其余新增询问", miss: "Moran与Wasige不同时寄；无公开职缺者只先询问funding与2027 opening" },
     { id: "a3", code: "A3", name: "Taiwan PhD Ready", date: "2027-03-15", displayDate: "2/08 启动 · 3/15 内部备齐 · 3月下旬报名", proof: "116学年度博士考试入学：清大黄敬源、交大吴添立／李义明、台大吴肇欣四位目标的 CV、研究计划、成绩单与推荐信备齐", pass: "依黄敬源→吴添立→李义明→吴肇欣顺序推进；核对116正式简章并在开放后两天内提交", miss: "按学校正式截止补齐；2027时程仍待公告，不沿用秋季甄试日期" },
   ];
   // 香港申请的固定日期节点。只种一次，之后可自行改日期或删除（见 PlanningTasks.seedMilestones）。
@@ -30,10 +30,18 @@
   const OUTREACH_ROSTER = [
     { date: "2026-11-24", batch: 1, lane: "欧洲", who: "Elison Matioli", where: "EPFL POWERlab", tier: "已寄出", why: "联系／申请已完成；保留回信与补件追踪" , advisors: ["eu-adv-ch-matioli"], done: true },
     { date: "2026-11-29", batch: 1, lane: "欧洲", who: "Benoit Bakeroot", where: "Ghent · BESCAPE DC6", tier: "已提交", why: "申请已完成；12/15前只确认寄达、附件与后续补件" , advisors: ["eu-adv-be-bakeroot"], done: true },
+    { date: "2026-12-02", batch: 1, lane: "欧洲", who: "David Moran", where: "University of Glasgow", tier: "优先联系", why: "先确认normally-off GaN／atomic-layer-etching题目与funding；衔接1/31奖学金流程" , advisors: ["eu-adv-uk-david-moran"] },
+    { date: "2026-12-07", batch: 1, lane: "欧洲", who: "Ray Hueting", where: "University of Twente", tier: "资金询问", why: "询问2027 GaN device／TCAD opening；目前未查到Hueting名下公开职缺" , advisors: ["eu-adv-nl-ray-hueting"] },
+    { date: "2026-12-08", batch: 1, lane: "欧洲", who: "Andrzej Taube", where: "Lukasiewicz-IMiF", tier: "高匹配询问", why: "对接WBG Pilot Line、p-NiO normally-off gate、buffer-free与vertical GaN，询问博士资金" , advisors: ["eu-adv-pl-andrzej-taube"] },
     { date: "2026-12-10", batch: 1, lane: "欧洲", who: "Martin Kuball", where: "University of Bristol · CDTR", tier: "提交", why: "提交定制材料，聚焦GaN器件热管理、可靠性、陷阱与电热量测" , advisors: ["eu-adv-uk-martin-kuball"] },
     { date: "2026-12-15", batch: 1, lane: "HK", who: "Kevin J. Chen", where: "HKUST", tier: "普通PhD提交", why: "提交定制信＋CV＋一页研究匹配摘要；询问2027 Fall funded PhD quota" , advisors: ["hk-adv-hkust-kevin"] },
     { date: "2026-12-15", batch: 1, lane: "HK", who: "Yi Zhang", where: "PolyU", tier: "普通PhD提交", why: "提交定制信＋CV＋research proposal摘要；询问PRPgS／导师资助名额" , advisors: ["hk-adv-polyu-yizhang"] },
+    { date: "2026-12-16", batch: 1, lane: "欧洲", who: "Edward Wasige", where: "University of Glasgow", tier: "条件备选", why: "仅在Moran无正面回覆或方向不合时联系，避免同校同时投递显得方向分散" , advisors: ["eu-adv-uk-edward-wasige"] },
+    { date: "2026-12-17", batch: 1, lane: "欧洲", who: "Samaneh Sharbati", where: "University of Southern Denmark", tier: "资金询问", why: "询问CHIPS of Europe／vertical GaN后续博士资金；SDU无公开职缺时不能直接正式申请" , advisors: ["eu-adv-dk-samaneh-sharbati"] },
+    { date: "2026-12-18", batch: 1, lane: "欧洲", who: "Enrique Maset", where: "University of Valencia", tier: "资金询问", why: "确认2027指导与funding；正式2027/28申请日期尚未公布" , advisors: ["eu-adv-es-enrique-maset"] },
     { date: "2026-12-22", batch: 1, lane: "欧洲", who: "Matteo Meneghini", where: "University of Padua", tier: "简章待公布", why: "先联系研究契合；追踪 43rd cycle Information Engineering 正式 call" , advisors: ["eu-adv-it-meneghini"] },
+    { date: "2027-01-05", batch: 1, lane: "欧洲", who: "Niklas Rorsman", where: "Chalmers University of Technology", tier: "2027机会询问", why: "节后询问C3NiT后续计划、successor funding与GaN power device博士名额" , advisors: ["eu-adv-se-niklas-rorsman"] },
+    { date: "2027-01-07", batch: 1, lane: "欧洲", who: "Xavier Perpiñà", where: "IMB-CNM-CSIC／UAB", tier: "结果更新后联系", why: "带入12/20后的新器件结果，询问thermal imaging／degradation方向与2027 funding" , advisors: ["eu-adv-es-xavier-perpina"] },
     { date: "2027-02-08", batch: 1, lane: "台湾", who: "黄敬源 Roy King-Yuen Wong", where: "NTHU", tier: "优先 1", why: "台湾首选：wide-bandgap power／RF device、GaN-on-Si、制程、模型、可靠度与热管理都能接上现有研究" , advisors: ["tw-adv-nthu-kywong"] },
     { date: "2027-02-15", batch: 1, lane: "台湾", who: "吴添立 Tian-Li Wu", where: "NYCU", tier: "优先 2", why: "p-GaN gate 可靠性＋AI 辅助器件设计；以 U-Net 建模与双通道 Tri-gate 经验切入" , advisors: ["tw-adv-nycu-tlwu"] },
     { date: "2027-02-22", batch: 1, lane: "台湾", who: "李义明 Yi-Ming Li", where: "NYCU", tier: "优先 3", why: "器件模拟／TCAD、统计变异与机器学习辅助设计；聚焦模型与实验结构的衔接" , advisors: ["tw-adv-nycu-ymli"] },
@@ -82,11 +90,16 @@
   ];
   const APPLICATION_MILESTONES = [
     { id: "foreign:targets-v2", module: "application", lane: "欧洲", date: "2026-11-29", replaces: [...LEGACY_APPLICATION_MILESTONE_IDS, "foreign:targets-v1"],
-      text: "海外名单锁定 7 位：HKUST Kevin Chen、PolyU Yi Zhang、EPFL Elison Matioli、Padua Matteo Meneghini、Bristol Matthew Smith／Martin Kuball、Ghent Benoit Bakeroot（BESCAPE DC6）。" },
+      text: "海外原定7位目标：HKUST Kevin Chen、PolyU Yi Zhang、EPFL Elison Matioli、Padua Matteo Meneghini、Bristol Matthew Smith／Martin Kuball、Ghent Benoit Bakeroot（BESCAPE DC6）。" },
+    { id: "foreign:new-targets-v1", module: "application", lane: "欧洲", date: "2026-11-30",
+      text: "新增Glasgow、Twente、IMiF、SDU、Chalmers、Valencia及IMB-CNM老师；原定目标与时间不变，新队列按硬截止、资金窗口和联系前置条件排序。" },
     { id: "eu:epfl-sent-v2", module: "application", lane: "欧洲", date: "2026-11-24", done: true, replaces: ["eu:epfl-round1-v1", "eu:epfl-round2-v1"], text: "EPFL Elison Matioli 已寄出；后续只追踪回信与补件。" },
     { id: "eu:dc6-sent-v3", module: "application", lane: "欧洲", date: "2026-11-29", done: true, replaces: ["eu:dc6-docs-v1", "eu:dc6-package-v2", "eu:dc6-send-v2"], text: "Ghent BESCAPE DC6 已提交；后续只确认寄达、附件与补件。" },
     { id: "eu:dc6-deadline-v1", module: "application", lane: "欧洲", date: "2026-12-15", text: "BESCAPE DC6 硬截止检查：确认申请已寄达、附件完整，并保存寄件记录。" },
     { id: "eu:bristol-kuball-submit-v1", module: "application", lane: "欧洲", date: "2026-12-10", replaces: ["eu:bristol-contact-v1", "eu:bristol-smith-submit-v2"], text: "先提交 Bristol Martin Kuball 定制材料：多通道FinFET的热与可靠性；Matthew Smith保留备选，不同时寄出。" },
+    { id: "eu:glasgow-application-v1", module: "application", lane: "欧洲", date: "2027-01-08", text: "Glasgow：若Moran确认愿意支持，完成Academic application与Engineering Scholarship application。" },
+    { id: "eu:glasgow-letter-check-v1", module: "application", lane: "欧洲", date: "2027-01-24", text: "Glasgow奖学金前置检查：确认导师已上传supporting letter，并检查两份申请状态。" },
+    { id: "eu:glasgow-scholarship-deadline-v1", module: "application", lane: "欧洲", date: "2027-01-31", text: "Glasgow Engineering Scholarship截止；仅在导师支持与申请材料齐全时提交。" },
     { id: "eu:padua-contact-v1", module: "application", lane: "欧洲", date: "2026-12-22", text: "联系 Padua Matteo Meneghini：确认 43rd cycle Information Engineering 是否有 GaN device／TCAD／reliability 题目。" },
     { id: "hk:email-prep-v2", module: "application", lane: "HK", date: "2026-12-12", replaces: ["hk:email-prep-v1"], text: "完成香港两封定制联系信：Kevin Chen版强调GaN器件／TCAD／制程，Yi Zhang版强调可靠度／失效分析／热管理；普通PhD路线，不参加HKPFS。" },
     { id: "hk:email-kevin-v2", module: "application", lane: "HK", date: "2026-12-15", replaces: ["hk:email-kevin-v1"], text: "提交 HKUST Kevin J. Chen 导师材料：附CV与一页研究匹配摘要，询问2027 Fall funded PhD quota与PGS支持。" },
@@ -153,7 +166,7 @@
       { 制程: "10 月中完成测试制程（Litho+Etch）；10 月底开始元件制程", TCAD: "依实际磊晶结构与氧化层厚度进一步模拟 PGaN Emode／Dmode（重点能带 + 导通电场）" },
       "维持训练；错题与口语素材整理",
       { IEDMS: "10/15–10/20 做海报；10/23 参加报告", IWN: "10/25–11/1 做海报" },
-      { HK: "准备 Kevin Chen／Yi Zhang 两版材料", 台湾: "台湾名单收敛为黄敬源、吴添立、李义明、吴肇欣", 欧洲: "确认 Matioli／Meneghini／Smith／Kuball／Bakeroot 五位目标" },
+      { HK: "准备 Kevin Chen／Yi Zhang 两版材料", 台湾: "台湾名单收敛为黄敬源、吴添立、李义明、吴肇欣", 欧洲: "确认原五位目标；整理11/30新增教授资料" },
       "A：正式 wafer 已开始"],
     ["2026/11", "Fabrication sprint",
       { 制程: "元件制程与第一批 Fin", TCAD: "开始模拟 BV" },
@@ -165,13 +178,13 @@
       { 制程: "electrical measurement；C–V / Regrowth", Cadence: "Cadence 开始" },
       "每日一份完整真题；准备 2027/1/15 考试",
       { ISPSD: "12/16 截稿" },
-      { HK: "12/12 两封信定稿；12/15提交 Kevin Chen／Yi Zhang 导师材料", 欧洲: "EPFL／Ghent已提交；12/10只提交Bristol Kuball，Smith备选；12/15确认Ghent；随后Padua" },
+      { HK: "12/12 两封信定稿；12/15提交 Kevin Chen／Yi Zhang 导师材料", 欧洲: "原定Kuball／HK／Padua日期不变；新增Moran→Hueting→Taube→Wasige(条件)→Sharbati→Maset" },
       "12/15 通过 G2"],
     ["2027/01", "Diagnose",
       { 制程: "分析第一批结果；重测异常 device", Cadence: "电路／版图推进" },
       "",
       {},
-      { HK: "1/15 雅思；出分后主投 Kevin Chen／Yi Zhang", 欧洲: "EPFL／Ghent回信补件；追踪Kuball回覆，Smith保持暂缓" },
+      { HK: "1/15 雅思；出分后主投 Kevin Chen／Yi Zhang", 欧洲: "1/05 Rorsman；1/07 Perpiñà；Glasgow 1/08申请、1/24确认推荐信、1/31奖学金截止" },
       "A：只做有限补实验"],
     ["2027/02", "Controlled iteration",
       { 制程: "第二轮 device／必要补测", TCAD: "TCAD–experiment comparison" },
@@ -208,7 +221,7 @@
   const PHD_REGION_PRESETS = [
     { id: "hk", code: "HK", name: "香港", hint: "固定目标：HKUST Kevin Chen／PolyU Yi Zhang", schools: ["HKUST", "PolyU"] },
     { id: "tw", code: "TW", name: "台湾", hint: "固定四位：黄敬源 → 吴添立 → 李义明 → 吴肇欣", schools: ["NTHU", "NYCU", "NTU"] },
-    { id: "eu", code: "EU", name: "欧洲", hint: "固定目标：EPFL／Padua／Bristol／Ghent DC6", schools: ["EPFL", "University of Padua", "University of Bristol", "Ghent University"] },
+    { id: "eu", code: "EU", name: "欧洲", hint: "原定目标不变；新增老师按硬截止与资金窗口排序", schools: ["EPFL", "University of Padua", "University of Bristol", "Ghent University", "University of Glasgow", "University of Twente", "Lukasiewicz-IMiF", "University of Southern Denmark", "Chalmers University of Technology", "University of Valencia", "IMB-CNM-CSIC／UAB"] },
   ];
   // 研究链：多通道／Tri-gate GaN HEMT → p-GaN reliability → device design/TCAD/fabrication
   // → gate driver / PMIC → 48→24 V DC-DC。匹配度按这条链判断，不是只看「有没有做 GaN」。
@@ -259,6 +272,42 @@
       focus: "BESCAPE DC6：all-GaN integrated circuit design for point-of-load voltage regulator for space applications",
       note: "欧洲固定目标且申请已提交。BESCAPE MSCA Doctoral Network DC6 为 Ghent University＋University of Oviedo 联合博士，预计 2027/05–10 入职；2026/12/15硬截止前只需确认寄达、附件完整与后续补件。",
       url: "https://www.ugent.be/en/work/scientific/doctoral-fellow-7" },
+    { id: "eu-adv-uk-david-moran", region: "eu", school: "University of Glasgow", name: "David Moran", tier: "S", match: "9", studyOrder: 8, status: "准备联系",
+      focus: "normally-off GaN、atomic layer etching、GaN HEMT process integration、power device fabrication",
+      note: "新增目标中时间最紧。Glasgow Engineering Scholarship 截止为2027/01/31，且须先取得导师支持，由导师上传supporting letter。12/02先联系，确认normally-off GaN／atomic-layer-etching项目、funding和指导意愿；若正面回覆，1月上旬同步完成academic与scholarship两份申请。",
+      url: "https://www.gla.ac.uk/schools/engineering/phdopportunities/" },
+    { id: "eu-adv-nl-ray-hueting", region: "eu", school: "University of Twente", name: "Ray J. E. Hueting", tier: "A+", match: "8.5", studyOrder: 9, status: "准备联系",
+      focus: "semiconductor device physics、power device modeling、GaN／wide-bandgap devices、TCAD",
+      note: "12/07联系，询问2027 GaN device／TCAD funded opening。当前查到的Twente BESCAPE 12/31职缺由Thiago Batista Soeiro负责，不是Hueting名下项目，不能混写成Hueting的硬截止；给Hueting的信以研究与资金询问为主。",
+      url: "https://people.utwente.nl/r.j.e.hueting" },
+    { id: "eu-adv-pl-andrzej-taube", region: "eu", school: "Lukasiewicz-IMiF", name: "Andrzej Taube", tier: "S+", match: "9.5", studyOrder: 10, status: "准备联系",
+      email: "andrzej.taube@imif.lukasiewicz.gov.pl",
+      focus: "p-NiO normally-off GaN gate、buffer-free GaN、vertical GaN、WBG process pilot line",
+      note: "12/08联系。Taube协调WBG Pilot Line（2025–2029），且p-NiO normally-off gate、buffer-free与vertical GaN都与现有制程／器件主线高度重叠；目前没有查到公开博士硬截止，因此重点询问项目内博士资金、合作大学与正式申请入口。",
+      url: "https://imif.lukasiewicz.gov.pl/projekty/wide-band-gap-wbg-pilot-line/" },
+    { id: "eu-adv-uk-edward-wasige", region: "eu", school: "University of Glasgow", name: "Edward Wasige", tier: "S", match: "9", studyOrder: 11, status: "暂停",
+      focus: "vertical／wrap-around GaN FinFET、GaN RF and power electronics、device fabrication",
+      note: "Glasgow条件备选，不与David Moran同时寄。仅当Moran在12月中旬前无正面回覆或项目方向不合时，于12/16启动；邮件聚焦wrap-around vertical GaN FinFET，并先确认国际生funding。官方页面要求潜在学生先以CV与简短研究说明进行informal contact。",
+      url: "https://special.lib.gla.ac.uk/schools/engineering/staff/edwardwasige/" },
+    { id: "eu-adv-dk-samaneh-sharbati", region: "eu", school: "University of Southern Denmark", name: "Samaneh Sharbati", tier: "A", match: "8", studyOrder: 12, status: "准备联系",
+      email: "sharbati@sdu.dk",
+      focus: "GaN power devices、vertical GaN、cleanroom process、wide-bandgap semiconductor technology",
+      note: "12/17联系，询问CHIPS of Europe与vertical GaN项目是否衍生2027 funded PhD。SDU没有公开职缺时不接受unsolicited formal application，因此这一步只做研究／资金询问；另须提前确认成绩换算与博士入学门槛。",
+      url: "https://portal.findresearcher.sdu.dk/en/persons/samaneh-sharbati/" },
+    { id: "eu-adv-es-enrique-maset", region: "eu", school: "University of Valencia", name: "Enrique Maset Sancho", tier: "A", match: "8", studyOrder: 13, status: "准备联系",
+      email: "enrique.maset@uv.es",
+      focus: "power electronics、GaN converters、high-frequency power conversion、device application",
+      note: "12/18联系，确认2027是否亲自收博士与可用funding。2027/28正式日期尚未公布；上一轮普通预注册为2026/05/05–06/23，只用来预留春季材料窗口，不当作新一轮硬截止。此目标研究匹配尚可，但资金与指导连续性须先确认。",
+      url: "https://www.uv.es/uvweb/doctoral-electronic-engineering/en/admission-enrolment/admissions-/preregistration-calendar-1286009026039.html" },
+    { id: "eu-adv-se-niklas-rorsman", region: "eu", school: "Chalmers University of Technology", name: "Niklas Rorsman", tier: "A+", match: "8.5", studyOrder: 14, status: "准备联系",
+      email: "niklas.rorsman@chalmers.se",
+      focus: "GaN HEMT、III-nitride microwave／power devices、device characterization、reliability",
+      note: "1/05节后联系，询问2027博士opening、C3NiT后续计划或successor funding。C3NiT当前阶段延续至2027/12/31，但不能据此假定有博士经费；目前也未查到公开Power GaN博士职位。",
+      url: "https://www.chalmers.se/en/persons/rorsman/" },
+    { id: "eu-adv-es-xavier-perpina", region: "eu", school: "IMB-CNM-CSIC／UAB", name: "Xavier Perpiñà", tier: "B+", match: "7", studyOrder: 15, status: "准备联系",
+      focus: "thermal imaging、power-device degradation、SiC TSEP、packaging reliability、Ga2O3",
+      note: "1/07联系，放在12/20器件结果与年末假期之后，邮件中加入新量测结果。其近期主线偏thermal imaging、SiC degradation、packaging与Ga2O3，GaN直接度低于前列目标；目前未确认2027 Prex轮次与funding，email寄出前须再核对官网。",
+      url: "https://www.imb-cnm.csic.es/" },
     { id: "hk-adv-cuhk-alex", school: "CUHK", name: "Alex Ka Nang Leung 梁加能", tier: "A", match: "9（转型）/ 5（device 延续）", studyOrder: 6,
       focus: "power-management IC、analog IC、24/48 V-to-1 V dual-phase hybrid DC-DC",
       note: "CUHK 里最值得看的人。不做 GaN HEMT fabrication，但正好接上你本科 Analog IC＋要恢复的 Cadence。故事直接讲：硕士做 GaN power device，博士希望用已有 device background 往 power-management IC／device-circuit co-design 延伸。",
@@ -401,11 +450,13 @@
   const FOREIGN_TARGET_ADVISOR_IDS = new Set([
     "hk-adv-hkust-kevin", "hk-adv-polyu-yizhang", "eu-adv-ch-matioli",
     "eu-adv-it-meneghini", "eu-adv-uk-matthew-smith", "eu-adv-uk-martin-kuball", "eu-adv-be-bakeroot",
+    "eu-adv-uk-david-moran", "eu-adv-nl-ray-hueting", "eu-adv-pl-andrzej-taube", "eu-adv-uk-edward-wasige",
+    "eu-adv-dk-samaneh-sharbati", "eu-adv-es-enrique-maset", "eu-adv-se-niklas-rorsman", "eu-adv-es-xavier-perpina",
   ]);
   const TAIWAN_TARGET_ADVISOR_IDS = new Set([
     "tw-adv-nthu-kywong", "tw-adv-nycu-tlwu", "tw-adv-nycu-ymli", "tw-adv-ntu-chwu",
   ]);
-  const PHD_TARGET_PORTFOLIO_VERSION = 3;
+  const PHD_TARGET_PORTFOLIO_VERSION = 4;
 
   // 近五年代表作（2022 起），优先使用 DOI；无 DOI 的实验室会议成果连回官方 publication list。
   // ★ = 与你研究链（多通道／p-GaN gate reliability）直接重叠，建议套磁前必读。
@@ -526,6 +577,14 @@
     "eu-adv-ch-matioli": "2026-11-29-submitted-v2",
     "eu-adv-uk-matthew-smith": "2026-11-29-bristol-submit-v1",
     "eu-adv-be-bakeroot": "2026-11-29-submitted-v1",
+    "eu-adv-uk-david-moran": "2026-11-30-new-targets-v1",
+    "eu-adv-nl-ray-hueting": "2026-11-30-new-targets-v1",
+    "eu-adv-pl-andrzej-taube": "2026-11-30-new-targets-v1",
+    "eu-adv-uk-edward-wasige": "2026-11-30-new-targets-v1",
+    "eu-adv-dk-samaneh-sharbati": "2026-11-30-new-targets-v1",
+    "eu-adv-es-enrique-maset": "2026-11-30-new-targets-v1",
+    "eu-adv-se-niklas-rorsman": "2026-11-30-new-targets-v1",
+    "eu-adv-es-xavier-perpina": "2026-11-30-new-targets-v1",
     "tw-adv-nthu-kywong": "2026-11-24-tw-four-v1",
     "tw-adv-nycu-tlwu": "2026-11-24-tw-four-v1",
     "tw-adv-nycu-ymli": "2026-11-24-tw-four-v1",
@@ -3656,7 +3715,11 @@
     };
     const targetSchools = {
       hk: new Set(["HKUST", "PolyU"]),
-      eu: new Set(["EPFL", "University of Padua", "University of Bristol", "Ghent University"]),
+      eu: new Set([
+        "EPFL", "University of Padua", "University of Bristol", "Ghent University", "University of Glasgow",
+        "University of Twente", "Lukasiewicz-IMiF", "University of Southern Denmark",
+        "Chalmers University of Technology", "University of Valencia", "IMB-CNM-CSIC／UAB",
+      ]),
       tw: new Set(["NTHU", "NYCU", "NTU"]),
     };
     for (const regionId of ["hk", "eu", "tw"]) {

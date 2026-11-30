@@ -1,15 +1,15 @@
-const CACHE_NAME = "planner-notebook-v126-c11t1-shift";
+const CACHE_NAME = "planner-notebook-v127-professor-queue";
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=20261129-c11t1-shift",
-  "./app.js?v=20261129-c11t1-shift",
-  "./planning-tasks.js?v=20261129-c11t1-shift",
-  "./ielts-moves.js?v=20261129-c11t1-shift",
-  "./eu-radar.js?v=20261129-c11t1-shift",
-  "./xlsx-export.js?v=20261129-c11t1-shift",
+  "./styles.css?v=20261130-professor-queue",
+  "./app.js?v=20261130-professor-queue",
+  "./planning-tasks.js?v=20261130-professor-queue",
+  "./ielts-moves.js?v=20261130-professor-queue",
+  "./eu-radar.js?v=20261130-professor-queue",
+  "./xlsx-export.js?v=20261130-professor-queue",
   "./config.js",
-  "./plan-data.js?v=20261129-c11t1-shift",
+  "./plan-data.js?v=20261130-professor-queue",
   "./manifest.webmanifest",
   "./icon.svg",
   "./icon-192.png",
