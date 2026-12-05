@@ -3608,6 +3608,36 @@
   function migratePlanState(candidate) {
     const planVersion = data.planVersion || "";
     if (!planVersion || candidate.planVersion === planVersion) return candidate;
+    if (candidate.planVersion === "2026-11-29-c11t1-done-v49" && planVersion === "2026-12-06-catchup-v50") {
+      const revised = data.mainPlan.filter((row) => row.date >= "2026-12-06" && row.date <= "2026-12-08");
+      const retired = new Set();
+      for (const fresh of revised) {
+        const row = candidate.planRows.find((old) => old.date === fresh.date);
+        if (!row) {
+          candidate.planRows.push(structuredClone(fresh));
+          continue;
+        }
+        for (const old of row.trainingItems || []) {
+          if (!fresh.trainingItems.some((item) => item.id === old.id)) retired.add(old.id);
+        }
+        const items = fresh.trainingItems.map((item) => row.trainingItems?.find((old) => old.id === item.id) || { ...item });
+        Object.assign(row, { trainingItems: items, cambridge: fresh.cambridge, ieltsPlan: fresh.ieltsPlan,
+          ieltsModule: fresh.ieltsModule, ieltsPriority: fresh.ieltsPriority, limits: fresh.limits });
+        if (row.projectPlan?.includes("当日 IELTS")) row.projectPlan = fresh.projectPlan;
+      }
+      candidate.ieltsMoves = candidate.ieltsMoves.filter((move) => !retired.has(move.itemId));
+      for (const [date, slots] of Object.entries(candidate.schedule || {})) {
+        for (const [hour, slot] of Object.entries(slots)) {
+          const prefix = `${date}:ielts:`;
+          if (slot?.taskId?.startsWith(prefix) && retired.has(slot.taskId.slice(prefix.length))) {
+            delete slots[hour];
+            if (candidate.savedSlots?.[date]) delete candidate.savedSlots[date][hour];
+          }
+        }
+      }
+      candidate.planVersion = planVersion;
+      return candidate;
+    }
     const resetFromDate = data.resetFromDate || "2026-06-02";
     const recordStartDate = data.recordStartDate || resetFromDate;
     const shouldDiscardDatedState = (date) => date < recordStartDate || date >= resetFromDate;

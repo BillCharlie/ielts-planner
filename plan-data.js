@@ -11,12 +11,17 @@
   // 12/16 所在周结束后提速：12/21 起周三1份，其余每天2份。
   const fullPaceStartDate = "2026-12-21";
   const fullPaceWeeklyPaperCounts = [2, 2, 2, 1, 2, 2, 2];
+  const catchUpDate = "2026-12-06";
+  const catchUpCodes = ["C11T3", "C11T4", "C12T3", "C12T4", "C13T1"];
   const dailyPaperCounts = {
     "2026-11-29": 1,
     "2026-11-30": 1,
     "2026-12-01": 2,
     "2026-12-02": 1,
     "2026-12-03": 0,
+    [catchUpDate]: 0, // 补练另排，不推进完整真题队列。
+    "2026-12-07": 2,
+    "2026-12-08": 2,
     "2026-12-25": 0,
     "2026-12-26": 1,
     "2026-12-27": 1,
@@ -146,12 +151,30 @@
             ? "当日晚上1份 IELTS；预留4小时"
             : "当日任意时段1份 IELTS；预留4小时";
     if (nextTest === testBank.length) row.limits = `完成C21T4；当日IELTS预留${row.trainingItems.length * 4}小时，之后不再排新真题`;
+    if (date === catchUpDate) {
+      row.trainingItems = catchUpCodes.map((code, index) => {
+        const { title } = testBank.find((paper) => paper.code === code);
+        return {
+          id: `catchup-${date}-${code}`, order: index + 1, kind: "mixed",
+          label: "听力／口语／写作补练 · 任意时段", title, cambridge: code, full: title,
+          module: "任意时段｜听力40分钟 + 口语15分钟 + 写作60分钟 + 整理60分钟",
+          duration: "2小时55分钟", durationMinutes: 175, blockHours: 3, preferredHour: null,
+          status: "未开始",
+        };
+      });
+      row.cambridge = catchUpCodes.join(" + ");
+      row.ieltsPriority = "固定";
+      row.ieltsPlan = `听力／口语／写作补练：${row.cambridge}`;
+      row.ieltsModule = "每份三科115分钟 + 整理60分钟；当日 IELTS 总时间：14小时35分钟";
+      row.limits = row.ieltsModule;
+      row.projectPlan = `${row.projectPhase}；当日 IELTS 5份三科补练（任意时段），实验按进度安排`;
+    }
     mainPlan.push(row);
   }
 
   window.IELTS_PLANNER_DATA = {
     generatedAt: "2026-11-28T00:00:00.000+08:00",
-    source: "11/29只保留已完成的C11T1；C11T2起依原每日份数规则整体顺延。12/20前周一／二／四各1份、周三不排、周五／六／日各2份；12/21起周三1份、其余每天2份，并套用圣诞与元旦休息例外。全部为任意时段，每份预留4小时。",
+    source: "12/6五份只补听力、口语、写作；12/7、12/8各两份完整真题。其他日期沿用原周规则与节假日例外，训练均为任意时段。",
     mainPlan, dailyTemplates: [], projectCatalog,
     autoPlan: { startDate, recordStartDate, resetFromDate, routineStartDate, endDate: mainPlan.at(-1).date, examDate: "2027-01-15", travelPeriod, weeklyPaperCounts, fullPaceStartDate, fullPaceWeeklyPaperCounts, dailyPaperCounts, dailyPreferredHours, dailyPreferredPeriods, minDailyPapers: 0, maxDailyPapers: 2 },
     researchPhases: [
@@ -160,10 +183,10 @@
     ],
     testBank: {
       range: "Cambridge 11–21", perBook: 4, total: testBank.length,
-      excludedCodes, scheduled: nextTest, scheduledSlots: nextTest,
+      excludedCodes, scheduled: nextTest, scheduledSlots: nextTest + catchUpCodes.length,
       scheduledCodes: testBank.map((item) => item.code), remainingCodes: [], retakeCodes: [],
     },
-    planVersion: "2026-11-29-c11t1-done-v49",
+    planVersion: "2026-12-06-catchup-v50",
     recordStartDate,
     resetFromDate,
   };
