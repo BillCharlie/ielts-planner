@@ -250,7 +250,8 @@ test("plan migration preserves November 29 completion while rebuilding later dat
 
 test("migrates the advisor tracker to fixed overseas and Taiwan targets", async () => {
   const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
-  const constants = app.slice(app.indexOf("  const PHD_REGION_PRESETS"), app.indexOf("  const PHD_ADVISOR_PAPERS"));
+  const france = app.slice(app.indexOf("  const FRANCE_APPLICATIONS"), app.indexOf("  const OUTREACH_ROSTER"));
+  const constants = france + app.slice(app.indexOf("  const PHD_REGION_PRESETS"), app.indexOf("  const PHD_ADVISOR_PAPERS"));
   const functions = app.slice(app.indexOf("  function defaultPhdTracker("), app.indexOf("  function defaultRoadmapState("));
   const api = vm.runInNewContext(`(() => {
     ${constants}
@@ -288,7 +289,8 @@ test("migrates the advisor tracker to fixed overseas and Taiwan targets", async 
   assert.deepEqual(Array.from(seededByRegion.hk).filter((id) => id.startsWith("hk-adv-")), ["hk-adv-hkust-kevin", "hk-adv-polyu-yizhang"]);
   assert.deepEqual(Array.from(seededByRegion.eu).sort(), [
     "eu-adv-be-bakeroot", "eu-adv-ch-matioli", "eu-adv-dk-samaneh-sharbati", "eu-adv-es-enrique-maset",
-    "eu-adv-es-xavier-perpina", "eu-adv-it-meneghini", "eu-adv-nl-ray-hueting", "eu-adv-pl-andrzej-taube",
+    "eu-adv-es-xavier-perpina", "eu-adv-fr-cea-leti", "eu-adv-fr-farid-medjdoub", "eu-adv-fr-laas-morancho",
+    "eu-adv-fr-laplace-richardeau", "eu-adv-it-meneghini", "eu-adv-nl-ray-hueting", "eu-adv-pl-andrzej-taube",
     "eu-adv-se-niklas-rorsman", "eu-adv-uk-david-moran", "eu-adv-uk-edward-wasige",
     "eu-adv-uk-martin-kuball", "eu-adv-uk-matthew-smith",
   ]);
@@ -308,7 +310,34 @@ test("migrates the advisor tracker to fixed overseas and Taiwan targets", async 
   const bakeroot = candidate.phdTracker.regions.find((region) => region.id === "eu").schools
     .flatMap((school) => school.advisors).find((advisor) => advisor.id === "eu-adv-be-bakeroot");
   assert.equal(bakeroot.status, "已送出");
-  assert.equal(candidate.phdTargetPortfolioVersion, 4);
+  assert.equal(candidate.phdTargetPortfolioVersion, 5);
+  const eu = candidate.phdTracker.regions.find((r) => r.id === "eu");
+  const french = eu.schools.flatMap((s) => s.advisors).filter((a) => a.id.startsWith("eu-adv-fr-"));
+  assert.equal(french.length, 4);
+  assert.ok(french.every((a) => a.cvDone && a.status === "准备联系"));
+  const lille = eu.schools.find((s) => s.name.includes("IEMN"));
+  lille.advisors = [];
+  candidate.phdTargetPortfolioVersion = 4;
+  api.seedPhdAdvisors(api.migratePhdTargetPortfolio(candidate));
+  assert.equal(lille.advisors.length, 1, "Lille returns once even if the earlier radar seed was retired");
+  lille.advisors = [];
+  api.seedPhdAdvisors(api.migratePhdTargetPortfolio(candidate));
+  assert.equal(lille.advisors.length, 0, "a later manual deletion must persist");
+});
+
+test("each French application has one outreach day and a separate conditional follow-up", async () => {
+  const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
+  const scheduling = app.slice(app.indexOf("  const FRANCE_APPLICATIONS"), app.indexOf("  const GATE_GANTT_MONTHS"));
+  const { roster, tasks } = vm.runInNewContext(scheduling + "; ({ roster: OUTREACH_ROSTER, tasks: APPLICATION_MILESTONES })");
+  for (const [suffix, date, follow] of [
+    ["farid-medjdoub", "2026-12-09", "2027-01-13"], ["laplace-richardeau", "2026-12-11", "2027-01-04"],
+    ["cea-leti", "2026-12-14", "2027-01-06"], ["laas-morancho", "2026-12-15", "2027-01-12"],
+  ]) {
+    const id = "eu-adv-fr-" + suffix;
+    assert.deepEqual(Array.from(roster.filter((r) => r.advisors.includes(id)), (r) => r.date), [date]);
+    assert.ok(tasks.some((t) => t.id === `roster9:${date}:${id}` && !t.done));
+    assert.ok(tasks.some((t) => t.id === `follow:${id}:v1` && t.date === follow));
+  }
 });
 
 test("renders all merged planning surfaces and persists roadmap state", async () => {
@@ -584,13 +613,13 @@ test("renders all merged planning surfaces and persists roadmap state", async ()
   assert.match(html, /口语常用词汇/);
   assert.match(html, /planning-tasks\.js\?v=20261206-ielts/);
   assert.match(html, /xlsx-export\.js\?v=20261206-ielts/);
-  assert.match(html, /app\.js\?v=20261207-rest/);
+  assert.match(html, /app\.js\?v=20261207-france/);
   assert.match(html, /ielts-moves\.js\?v=20261206-ielts/);
   assert.match(sw, /ielts-moves\.js/);
   for (const id of ["ieltsReschedulePanel", "rescheduleToggle", "rescheduleBody", "reschedulePendingCount"]) {
     assert.match(html, new RegExp(`id=["']${id}["']`));
   }
-  assert.match(sw, /planner-notebook-v130-rest/);
+  assert.match(sw, /planner-notebook-v131-france/);
   assert.doesNotMatch(app, /ieltsExamCountdown|iedmsCountdown|iwnCountdown|function countdownLabel/);
   assert.match(html, /台湾四位导师申请时间线[\s\S]*2027\/03\/15/);
   const taiwanPanel = html.slice(html.indexOf('<section class="hk-application-panel tw-application-panel"'), html.indexOf('<section class="hk-application-panel eu-application-panel"'));

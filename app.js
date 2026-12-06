@@ -27,6 +27,28 @@
   // 这是排班的唯一来源：甘特图的「导师研究」与日历／日计划的节点都由它产生，
   // 不另外维护一份，避免两边讲不一样的话。
   // batch 1=GaN power device（TCAD／制程／可靠性）2=转换器／电源电路 3=GaN RF（只欧洲）
+  const FRANCE_APPLICATIONS = [
+    { id: "eu-adv-fr-farid-medjdoub", school: "Lille · IEMN WIND", name: "Farid Medjdoub", date: "2026-12-09",
+      email: "farid.medjdoub@iemn.fr", focus: "1200 V normally-off GaN-on-Si、back barrier 与缓冲层陷阱",
+      note: "读 Abid 2021、2022 后附 CV 和 RP，询问 2027 功率开关题目及 ENGSYS 博士合约。2026 公告是 RF PIN 二极管，不是这份 RP 的职缺。导师同意后再按当届表格与 ADUM 流程办理。",
+      url: "https://egengsys.univ-lille.fr/en/before-phd/application-to-a-phd",
+      follow: "2027-01-13", next: "若未回复，跟进一次；核对 2027 ENGSYS 题目，不沿用 2026 年截止。" },
+    { id: "eu-adv-fr-laplace-richardeau", school: "Toulouse · LAPLACE", name: "Frédéric Richardeau", date: "2026-12-11",
+      email: "frederic.richardeau@laplace.univ-tlse.fr", focus: "低压 p-GaN HEMT 可靠性、陷阱诊断与 48 V 栅极驱动",
+      note: "读完笔记中的三篇论文后，寄 CV 和 RP 给 Richardeau，同一封抄送 LAAS 的 David Trémouilles。询问 2027 共同指导与 GEETS／CIFRE 经费；旧的 TCAD 招聘不是本轮职缺。",
+      url: "https://www.laplace.univ-tlse.fr/en/cs-en/",
+      follow: "2027-01-04", next: "假期后若两人都未回复，在原联络信跟进一次；若已有一位回复，沿同一封信讨论。" },
+    { id: "eu-adv-fr-cea-leti", school: "Grenoble · CEA-Leti", name: "Charlotte Le Royer（转介人选）", date: "2026-12-14",
+      focus: "多通道 GaN Fin-HEMT 的栅极、侧壁迁移率与 3D TCAD",
+      note: "备妥 CV、RP、求职信；核实 Le Royer 联系方式后，请她转介项目负责人。2026-42693 是 2027 年 3 月开始的六个月 M2 实习，不申请实习。询问未参加实习能否申请相关博士，以及 2027 年 9 月指开放申请还是入学。",
+      url: "https://www.emploi.cea.fr/job/emploi-developpement-de-transistors-fin-hemt-gan-multicanaux-avances-pour-datacenters-ia_42693.aspx?LCID=2057",
+      follow: "2027-01-06", next: "若无回复，核实 Julien Buckley 或 Blend Mohamad 后只联系其中一位，询问博士入口。" },
+    { id: "eu-adv-fr-laas-morancho", school: "Toulouse · LAAS-CNRS ISGE", name: "Frédéric Morancho", date: "2026-12-15",
+      email: "frederic.morancho@laas.fr", focus: "常关型 GaN 功率器件：纳米结构 p-GaN 栅极、再生长界面与 TCAD",
+      note: "读 Rouly 论文后只寄 Morancho，附 CV、RP；可提 Patrick Austin 共同指导，不另寄一封。询问 2027 题目与 36 个月经费；追踪 LAAS／CNRS／GEETS，不投现有 RF 题目。",
+      url: "https://www.laas.fr/en/teams/isge/composants-et-fonction-de-puissance/",
+      follow: "2027-01-12", next: "若未回复，跟进一次并复查 LAAS、CNRS UPR8001 与 GEETS 职缺。" },
+  ];
   const OUTREACH_ROSTER = [
     { date: "2026-11-24", batch: 1, lane: "欧洲", who: "Elison Matioli", where: "EPFL POWERlab", tier: "已寄出", why: "联系／申请已完成；保留回信与补件追踪" , advisors: ["eu-adv-ch-matioli"], done: true },
     { date: "2026-11-29", batch: 1, lane: "欧洲", who: "Benoit Bakeroot", where: "Ghent · BESCAPE DC6", tier: "已提交", why: "申请已完成；12/15前只确认寄达、附件与后续补件" , advisors: ["eu-adv-be-bakeroot"], done: true },
@@ -46,7 +68,9 @@
     { date: "2027-02-15", batch: 1, lane: "台湾", who: "吴添立 Tian-Li Wu", where: "NYCU", tier: "优先 2", why: "p-GaN gate 可靠性＋AI 辅助器件设计；以 U-Net 建模与双通道 Tri-gate 经验切入" , advisors: ["tw-adv-nycu-tlwu"] },
     { date: "2027-02-22", batch: 1, lane: "台湾", who: "李义明 Yi-Ming Li", where: "NYCU", tier: "优先 3", why: "器件模拟／TCAD、统计变异与机器学习辅助设计；聚焦模型与实验结构的衔接" , advisors: ["tw-adv-nycu-ymli"] },
     { date: "2027-03-01", batch: 1, lane: "台湾", who: "吴肇欣 Chao-Hsin (Wayne) Wu", where: "NTU · IOED Lab", tier: "优先 4", why: "双通道 Fin-HEMT small-signal／compact model 与现有结构直接重叠；确认博士主线能否延伸到 power switching" , advisors: ["tw-adv-ntu-chwu"] },
-  ];
+    ...FRANCE_APPLICATIONS.map((f) => ({ date: f.date, batch: 1, lane: "欧洲", who: f.name, where: f.school,
+      tier: "博士询问", why: f.note, advisors: [f.id] })),
+  ].sort((a, b) => a.date.localeCompare(b.date));
 
   const BATCH_LABEL = { 0: "节点", 1: "第一批", 2: "第二批", 3: "第三批" };
 
@@ -89,6 +113,9 @@
     "hk:polyu-deadline", "hk:hkust-deadline",
   ];
   const APPLICATION_MILESTONES = [
+    { id: "fr:cea-prepare-v1", module: "application", lane: "欧洲", date: "2026-12-08", text: "CEA-Leti：读 Piotrowicz 2023、2024，核对 Fin-HEMT 资料与转介渠道，准备博士询问而非实习申请。" },
+    { id: "fr:spring-check-v1", module: "application", lane: "欧洲", date: "2027-03-01", text: "法国春季内部检查：核对 Lille ENGSYS、Toulouse GEETS／CNRS 的 2027 公告；有导师与经费支持再正式申请。向 CEA 核对博士开放时间。" },
+    ...FRANCE_APPLICATIONS.map((f) => ({ id: `follow:${f.id}:v1`, date: f.follow, module: "application", lane: "欧洲", text: `${f.school} · ${f.name}：${f.next}` })),
     { id: "foreign:targets-v2", module: "application", lane: "欧洲", date: "2026-11-29", replaces: [...LEGACY_APPLICATION_MILESTONE_IDS, "foreign:targets-v1"],
       text: "海外原定7位目标：HKUST Kevin Chen、PolyU Yi Zhang、EPFL Elison Matioli、Padua Matteo Meneghini、Bristol Matthew Smith／Martin Kuball、Ghent Benoit Bakeroot（BESCAPE DC6）。" },
     { id: "foreign:new-targets-v1", module: "application", lane: "欧洲", date: "2026-11-30",
@@ -221,12 +248,14 @@
   const PHD_REGION_PRESETS = [
     { id: "hk", code: "HK", name: "香港", hint: "固定目标：HKUST Kevin Chen／PolyU Yi Zhang", schools: ["HKUST", "PolyU"] },
     { id: "tw", code: "TW", name: "台湾", hint: "固定四位：黄敬源 → 吴添立 → 李义明 → 吴肇欣", schools: ["NTHU", "NYCU", "NTU"] },
-    { id: "eu", code: "EU", name: "欧洲", hint: "原定目标不变；新增老师按硬截止与资金窗口排序", schools: ["EPFL", "University of Padua", "University of Bristol", "Ghent University", "University of Glasgow", "University of Twente", "Lukasiewicz-IMiF", "University of Southern Denmark", "Chalmers University of Technology", "University of Valencia", "IMB-CNM-CSIC／UAB"] },
+    { id: "eu", code: "EU", name: "欧洲", hint: "原定目标不变；新增老师按硬截止与资金窗口排序", schools: ["EPFL", "University of Padua", "University of Bristol", "Ghent University", "University of Glasgow", "University of Twente", "Lukasiewicz-IMiF", "University of Southern Denmark", "Chalmers University of Technology", "University of Valencia", "IMB-CNM-CSIC／UAB"].concat(FRANCE_APPLICATIONS.map((f) => f.school)) },
   ];
   // 研究链：多通道／Tri-gate GaN HEMT → p-GaN reliability → device design/TCAD/fabrication
   // → gate driver / PMIC → 48→24 V DC-DC。匹配度按这条链判断，不是只看「有没有做 GaN」。
   // studyOrder 1–6 是建议逐个拆论文的顺序；只种一次，之后可自行改或删（见 seedPhdAdvisors）。
   const PHD_ADVISOR_SEEDS = [
+    ...FRANCE_APPLICATIONS.map((f, index) => ({ ...f, region: "eu", tier: "", match: "", cvDone: true,
+      studyOrder: 16 + index, status: "准备联系" })),
     { id: "hk-adv-hku-yuhao", school: "HKU", name: "Yuhao Zhang 张宇昊", tier: "S+", match: "9.5", studyOrder: 1,
       focus: "multi-channel GaN、Fin power transistor、device physics、reliability、ML-assisted co-design",
       note: "最对味：MC²-HEMT 本身就是 multi-channel AlGaN/GaN power switch。切入角度写 multi-channel 架构＋physics-constrained TCAD＋reliability →低压功率转换，别写 I am interested in GaN devices。注意他近期往 vertical GaN／Ga₂O₃／UWBG 高压延伸，未必照做低压 p-GaN —— 这点值得直接问。",
@@ -397,11 +426,6 @@
       focus: "GaNius、双向 GaN、转换器拓扑、热可靠度｜Chair of Power Electronics",
       note: "【套磁建管线】团队参与 DFG GaNius，研究以单晶片双向 GaN 元件实现高效率转换器，并具有 GaN converter 热控制与可靠度工作。 切入：适合 converter topology、bidirectional GaN、thermal management 或 control 方向；邮件应对接 GaNius 或实验室现行项目。 规则：可询问未来 funded PhD；需先读 GaNius 项目与近期论文。 证据：GaNius、热控制与 converter reliability 适合系统层可靠性研究。 ⚠️ 落差：TCAD 与元件制程不是主要方向。",
       url: "https://www.uni-kiel.de/en/tf/research/institute-etit/power-electronics" },
-    { id: "eu-adv-fr-farid-medjdoub", region: "eu", school: "法国", name: "Farid Medjdoub（Université de Lille × CNRS · IEMN）", tier: "S+", match: "可靠度4·TCAD5·制程5", studyOrder: 0,
-      email: "farid.medjdoub@iemn.fr",
-      focus: "GaN 元件、TCAD、制程、电性／RF 表征｜WIND — Wide bandgap Integrated Technologies and Devices",
-      note: "【现在就该联系】WIND 直接涵盖 GaN/SiC 宽能隙元件设计、模拟、先进制程与表征，且 2026 题目页有 GaN PIN 二极体题目。 切入：寄信时可直接询问 GaN PIN 题目的资助与收件状态，并用 3–4 句连结你的元件物理、制程、TCAD 或量测经验。 规则：可立即精准联络，同时走官方 Apply 入口。 证据：IEMN WIND 同时覆盖 GaN 元件设计、TCAD、先进制程与电性／RF 表征，并参与 MOS-HEMT 可靠度题目。 ⚠️ 落差：部分题目偏 RF，申请时需锁定 power-device／reliability 子题。",
-      url: "https://www.iemn.fr/en/la-recherche/les-groupes/groupe-wind" },
     { id: "eu-adv-fr-corinne-alonso", region: "eu", school: "法国", name: "Corinne Alonso（Université de Toulouse × LAAS-CNRS）", tier: "S", match: "可靠度5·TCAD3·制程1", studyOrder: 0,
       focus: "GaN HEMT、动态表征、可靠度、功率转换器｜Energy Management 团队",
       note: "【套磁建管线】近期指导研究直接涉及功率 GaN HEMT 的动态表征、模型与静态转换器可靠度。 切入：若没有公开职缺，可引用该研究脉络，询问未来 6–12 个月是否有 funded PhD，并附一页研究匹配摘要。 规则：目前以建立未来职缺管线为主。 证据：研究直接连结 GaN HEMT 动态特性、模型与静态转换器可靠度。 ⚠️ 落差：偏系统可靠度与表征，不是主要元件制程团队。",
@@ -448,6 +472,7 @@
       url: "https://www.ntnu.edu/employees/dimosthenis.peftitsis" },
   ];
   const FOREIGN_TARGET_ADVISOR_IDS = new Set([
+    ...FRANCE_APPLICATIONS.map((f) => f.id),
     "hk-adv-hkust-kevin", "hk-adv-polyu-yizhang", "eu-adv-ch-matioli",
     "eu-adv-it-meneghini", "eu-adv-uk-matthew-smith", "eu-adv-uk-martin-kuball", "eu-adv-be-bakeroot",
     "eu-adv-uk-david-moran", "eu-adv-nl-ray-hueting", "eu-adv-pl-andrzej-taube", "eu-adv-uk-edward-wasige",
@@ -456,7 +481,7 @@
   const TAIWAN_TARGET_ADVISOR_IDS = new Set([
     "tw-adv-nthu-kywong", "tw-adv-nycu-tlwu", "tw-adv-nycu-ymli", "tw-adv-ntu-chwu",
   ]);
-  const PHD_TARGET_PORTFOLIO_VERSION = 4;
+  const PHD_TARGET_PORTFOLIO_VERSION = 5;
 
   // 近五年代表作（2022 起），优先使用 DOI；无 DOI 的实验室会议成果连回官方 publication list。
   // ★ = 与你研究链（多通道／p-GaN gate reliability）直接重叠，建议套磁前必读。
@@ -1507,6 +1532,12 @@
   };
 
   function renderEuropePanel() {
+    const france = document.getElementById("frApplicationCards");
+    if (france) france.innerHTML = FRANCE_APPLICATIONS.map((f) => `
+      <article><header><span>${safe(f.school)} · ${safe(f.date.slice(5).replace("-", "/"))}</span><h3>${safe(f.name)}</h3></header>
+      <p><b>${safe(f.focus)}</b></p><p>${safe(f.note)}</p>
+      <p>跟进（${safe(f.follow)}）：${safe(f.next)}</p>
+      <nav><a href="${safeAttr(f.url)}" target="_blank" rel="noopener">官方资料</a></nav></article>`).join("");
     const data = window.EU_RADAR;
     if (!data || !el.euGroups) return;
 
@@ -3761,6 +3792,26 @@
 
   function migratePhdTargetPortfolio(candidate) {
     if (candidate.phdTargetPortfolioVersion >= PHD_TARGET_PORTFOLIO_VERSION) return candidate;
+    // Lille was previously a radar seed, removed when the portfolio was narrowed.
+    const lille = FRANCE_APPLICATIONS.find((f) => f.id === "eu-adv-fr-farid-medjdoub");
+    const eu = candidate.phdTracker?.regions?.find((r) => r.id === "eu");
+    const oldSchool = eu?.schools.find((school) => school.advisors?.some((a) => a.id === lille.id));
+    if (!oldSchool) {
+      candidate.seededAdvisors = (candidate.seededAdvisors || []).filter((id) => id !== lille.id);
+    } else if (oldSchool.name !== lille.school) {
+      const advisor = oldSchool.advisors.find((a) => a.id === lille.id);
+      let school = eu.schools.find((s) => s.name === lille.school);
+      if (!school) {
+        school = { id: "eu-school-lille-wind", name: lille.school, advisors: [] };
+        eu.schools.push(school);
+      }
+      oldSchool.advisors = oldSchool.advisors.filter((a) => a.id !== lille.id);
+      school.advisors.push({ ...advisor, focus: lille.focus, note: lille.note, url: lille.url });
+    }
+    if (candidate.phdTargetPortfolioVersion === 4) {
+      candidate.phdTargetPortfolioVersion = PHD_TARGET_PORTFOLIO_VERSION;
+      return candidate;
+    }
     const seededDefaultIds = new Set(PHD_ADVISOR_SEEDS.map((seed) => seed.id));
     const targetIds = {
       hk: FOREIGN_TARGET_ADVISOR_IDS,
@@ -3773,6 +3824,7 @@
         "EPFL", "University of Padua", "University of Bristol", "Ghent University", "University of Glasgow",
         "University of Twente", "Lukasiewicz-IMiF", "University of Southern Denmark",
         "Chalmers University of Technology", "University of Valencia", "IMB-CNM-CSIC／UAB",
+        ...FRANCE_APPLICATIONS.map((f) => f.school),
       ]),
       tw: new Set(["NTHU", "NYCU", "NTU"]),
     };
@@ -3818,7 +3870,7 @@
         continue;
       }
       school.advisors.push({
-        id: seed.id, name: seed.name, email: seed.email || "", cvDone: false,
+        id: seed.id, name: seed.name, email: seed.email || "", cvDone: Boolean(seed.cvDone),
         status: PHD_APPLICATION_STATUSES.includes(seed.status) ? seed.status : "研究中",
         tier: seed.tier, match: seed.match, focus: seed.focus, note: seed.note,
         url: seed.url, studyOrder: seed.studyOrder || 0,
