@@ -34,6 +34,7 @@
     "2026-12-26": 0,
     "2026-12-27": 0,
     "2026-12-30": 2,
+    "2026-12-31": 0,
     "2027-01-01": 0,
     "2027-01-02": 0,
     "2027-01-03": 1,
@@ -215,7 +216,7 @@
 
   window.IELTS_PLANNER_DATA = {
     generatedAt: "2026-11-28T00:00:00.000+08:00",
-    source: "12/9、16均分三份听力；12/13、20各一份模考加笔记复习；12/26、27只复习；12/28至31每天两份模考。",
+    source: "12/9、16均分三份听力；12/13、20各一份模考加笔记复习；12/26、27只复习；12/28至30每天两份模考，12/31休息。",
     mainPlan, dailyTemplates: [], projectCatalog,
     autoPlan: { startDate, recordStartDate, resetFromDate, routineStartDate, endDate: mainPlan.at(-1).date, examDate: "2027-01-15", travelPeriod, weeklyPaperCounts, fullPaceStartDate, fullPaceWeeklyPaperCounts, dailyPaperCounts, dailyPreferredHours, dailyPreferredPeriods, minDailyPapers: 0, maxDailyPapers: 2 },
     researchPhases: [
@@ -227,7 +228,7 @@
       excludedCodes, scheduled: nextTest, scheduledSlots: mainPlan.reduce((sum, row) => sum + row.trainingItems.length, 0),
       scheduledCodes: testBank.map((item) => item.code), remainingCodes: [], retakeCodes: [],
     },
-    planVersion: "2026-12-07-listening-v51",
+    planVersion: "2026-12-07-rest-v52",
     recordStartDate,
     resetFromDate,
   };

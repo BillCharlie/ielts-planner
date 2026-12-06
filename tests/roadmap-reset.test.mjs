@@ -7,11 +7,11 @@ test("continues IELTS from November 29 with staged weekday pacing and holiday ex
   const context = { window: {} };
   vm.runInNewContext(await readFile(new URL("../plan-data.js", import.meta.url), "utf8"), context);
   const data = context.window.IELTS_PLANNER_DATA;
-  assert.equal(data.planVersion, "2026-12-07-listening-v51");
+  assert.equal(data.planVersion, "2026-12-07-rest-v52");
   assert.equal(data.recordStartDate, "2026-11-29");
   assert.equal(data.resetFromDate, "2026-11-30");
   assert.equal(data.mainPlan[0].date, "2026-11-29");
-  assert.equal(data.mainPlan.at(-1).date, "2027-01-05");
+  assert.equal(data.mainPlan.at(-1).date, "2027-01-06");
   assert.equal(data.mainPlan.at(-1).trainingItems.at(-1).cambridge, "C21T4");
   assert.equal(data.autoPlan.examDate, "2027-01-15");
   assert.equal(data.autoPlan.routineStartDate, "2026-10-27", "研究阶段不应跟着 IELTS 重置");
@@ -67,9 +67,13 @@ test("continues IELTS from November 29 with staged weekday pacing and holiday ex
     ["2026-12-28", [["C19T3", null], ["C19T4", null]]],
     ["2026-12-29", [["C20T1", null], ["C20T2", null]]],
     ["2026-12-30", [["C20T3", null], ["C20T4", null]]],
-    ["2026-12-31", [["C21T1", null], ["C21T2", null]]],
-    ["2027-01-03", [["C21T3", null]]],
-    ["2027-01-05", [["C21T4", null]]],
+    ["2026-12-31", []],
+    ["2027-01-01", []],
+    ["2027-01-02", []],
+    ["2027-01-03", [["C21T1", null]]],
+    ["2027-01-04", []],
+    ["2027-01-05", [["C21T2", null], ["C21T3", null]]],
+    ["2027-01-06", [["C21T4", null]]],
   ]) {
     const row = byDate.get(date);
     assert.deepEqual(Array.from(row.trainingItems, (item) => [item.cambridge, item.preferredHour]), expected, date);
@@ -84,7 +88,7 @@ test("continues IELTS from November 29 with staged weekday pacing and holiday ex
       "2026-12-01": 2, "2026-12-02": 1, "2026-12-03": 0,
       "2026-12-06": 0, "2026-12-07": 2, "2026-12-08": 2,
       "2026-12-13": 1, "2026-12-20": 1, "2026-12-25": 0, "2026-12-26": 0, "2026-12-27": 0, "2026-12-30": 2,
-      "2027-01-01": 0, "2027-01-02": 0, "2027-01-03": 1, "2027-01-04": 0,
+      "2026-12-31": 0, "2027-01-01": 0, "2027-01-02": 0, "2027-01-03": 1, "2027-01-04": 0,
     },
   );
 
@@ -229,6 +233,19 @@ test("plan migration preserves November 29 completion while rebuilding later dat
   assert.match(from50.schedule[first.date][9].text, /口语15分钟/);
   assert.equal(from50.savedSlots[first.date][9], true);
   assert.equal(from50.planRows.at(-1).cambridge, "C21T4");
+  const from51 = structuredClone(from50);
+  from51.planVersion = "2026-12-07-listening-v51";
+  from51.planRows.pop();
+  const eve = from51.planRows.find((row) => row.date === "2026-12-31");
+  const id = "full-2026-12-31-C21T1";
+  eve.trainingItems = [{ id }];
+  from51.schedule[eve.date] = { 8: { taskId: eve.date + ":ielts:" + id }, 18: "实验" };
+  from51.savedSlots[eve.date] = { 8: true, 18: true };
+  migrate(from51);
+  assert.equal(eve.trainingItems.length, 0);
+  assert.deepEqual(from51.schedule[eve.date], { 18: "实验" });
+  assert.deepEqual(from51.savedSlots[eve.date], { 18: true });
+  assert.equal(from51.planRows.at(-1).cambridge, "C21T4");
 });
 
 test("migrates the advisor tracker to fixed overseas and Taiwan targets", async () => {
@@ -567,13 +584,13 @@ test("renders all merged planning surfaces and persists roadmap state", async ()
   assert.match(html, /口语常用词汇/);
   assert.match(html, /planning-tasks\.js\?v=20261206-ielts/);
   assert.match(html, /xlsx-export\.js\?v=20261206-ielts/);
-  assert.match(html, /app\.js\?v=20261207-review/);
+  assert.match(html, /app\.js\?v=20261207-rest/);
   assert.match(html, /ielts-moves\.js\?v=20261206-ielts/);
   assert.match(sw, /ielts-moves\.js/);
   for (const id of ["ieltsReschedulePanel", "rescheduleToggle", "rescheduleBody", "reschedulePendingCount"]) {
     assert.match(html, new RegExp(`id=["']${id}["']`));
   }
-  assert.match(sw, /planner-notebook-v129-review/);
+  assert.match(sw, /planner-notebook-v130-rest/);
   assert.doesNotMatch(app, /ieltsExamCountdown|iedmsCountdown|iwnCountdown|function countdownLabel/);
   assert.match(html, /台湾四位导师申请时间线[\s\S]*2027\/03\/15/);
   const taiwanPanel = html.slice(html.indexOf('<section class="hk-application-panel tw-application-panel"'), html.indexOf('<section class="hk-application-panel eu-application-panel"'));

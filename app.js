@@ -3613,9 +3613,12 @@
     const planVersion = data.planVersion || "";
     if (!planVersion || candidate.planVersion === planVersion) return candidate;
     const from49 = candidate.planVersion === "2026-11-29-c11t1-done-v49";
-    if ((from49 || candidate.planVersion === "2026-12-06-catchup-v50") && planVersion === "2026-12-07-listening-v51") {
-      const revised = data.mainPlan.filter(({ date }) => date === "2026-12-06" || date === "2026-12-09"
-        || (from49 && date >= "2026-12-07" && date <= "2026-12-08") || date >= "2026-12-13");
+    const from51 = candidate.planVersion === "2026-12-07-listening-v51";
+    if ((from49 || from51 || candidate.planVersion === "2026-12-06-catchup-v50") && planVersion === "2026-12-07-rest-v52") {
+      const revised = data.mainPlan.filter(({ date }) => from51
+        ? ["2026-12-31", "2027-01-03", "2027-01-05", "2027-01-06"].includes(date)
+        : date === "2026-12-06" || date === "2026-12-09"
+          || (from49 && date >= "2026-12-07" && date <= "2026-12-08") || date >= "2026-12-13");
       const retired = new Set();
       const updated = new Map();
       for (const fresh of revised) {
@@ -3641,6 +3644,7 @@
       }
       candidate.ieltsMoves = candidate.ieltsMoves.filter((move) => !retired.has(move.itemId));
       for (const move of candidate.ieltsMoves) {
+        if (move.to === "2026-12-31") move.to = "";
         const item = updated.get(move.itemId);
         if (item) Object.assign(move, { label: item.label, module: item.module, duration: item.duration });
       }
@@ -3649,7 +3653,7 @@
           const prefix = `${date}:ielts:`;
           const changed = slot?.taskId?.startsWith(prefix) && updated.get(slot.taskId.slice(prefix.length));
           if (changed) slot.text = [changed.title, changed.module, changed.cambridge, `用时：${changed.duration}`].join(" - ");
-          if (slot?.taskId?.startsWith(prefix) && retired.has(slot.taskId.slice(prefix.length))) {
+          if (slot?.taskId?.startsWith(prefix) && (date === "2026-12-31" || retired.has(slot.taskId.slice(prefix.length)))) {
             delete slots[hour];
             if (candidate.savedSlots?.[date]) delete candidate.savedSlots[date][hour];
           }
