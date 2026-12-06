@@ -13,6 +13,12 @@
   const fullPaceWeeklyPaperCounts = [2, 2, 2, 1, 2, 2, 2];
   const catchUpDate = "2026-12-06";
   const catchUpCodes = ["C11T3", "C11T4", "C12T3", "C12T4", "C13T1"];
+  const listeningDays = {
+    "2026-12-09": [["C11T4", "Part 1–4", 40], ["C12T3", "Part 1–2", 20]],
+    "2026-12-16": [["C12T3", "Part 3–4", 20], ["C13T1", "Part 1–4", 40]],
+  };
+  const movedListening = new Set(Object.values(listeningDays).flat().map(([code]) => code));
+  const reviewDates = new Set(["2026-12-13", "2026-12-20", "2026-12-26", "2026-12-27"]);
   const dailyPaperCounts = {
     "2026-11-29": 1,
     "2026-11-30": 1,
@@ -22,9 +28,12 @@
     [catchUpDate]: 0, // 补练另排，不推进完整真题队列。
     "2026-12-07": 2,
     "2026-12-08": 2,
+    "2026-12-13": 1,
+    "2026-12-20": 1,
     "2026-12-25": 0,
-    "2026-12-26": 1,
-    "2026-12-27": 1,
+    "2026-12-26": 0,
+    "2026-12-27": 0,
+    "2026-12-30": 2,
     "2027-01-01": 0,
     "2027-01-02": 0,
     "2027-01-03": 1,
@@ -154,27 +163,59 @@
     if (date === catchUpDate) {
       row.trainingItems = catchUpCodes.map((code, index) => {
         const { title } = testBank.find((paper) => paper.code === code);
+        const includesListening = !movedListening.has(code);
         return {
           id: `catchup-${date}-${code}`, order: index + 1, kind: "mixed",
-          label: "听力／口语／写作补练 · 任意时段", title, cambridge: code, full: title,
-          module: "任意时段｜听力40分钟 + 口语15分钟 + 写作60分钟 + 整理60分钟",
-          duration: "2小时55分钟", durationMinutes: 175, blockHours: 3, preferredHour: null,
+          label: `${includesListening ? "听力／" : ""}口语／写作补练 · 任意时段`, title, cambridge: code, full: title,
+          module: `任意时段｜${includesListening ? "听力40分钟 + " : ""}口语15分钟 + 写作60分钟 + 整理60分钟`,
+          duration: includesListening ? "2小时55分钟" : "2小时15分钟",
+          durationMinutes: includesListening ? 175 : 135, blockHours: 3, preferredHour: null,
           status: "未开始",
         };
       });
       row.cambridge = catchUpCodes.join(" + ");
       row.ieltsPriority = "固定";
-      row.ieltsPlan = `听力／口语／写作补练：${row.cambridge}`;
-      row.ieltsModule = "每份三科115分钟 + 整理60分钟；当日 IELTS 总时间：14小时35分钟";
+      row.ieltsPlan = row.trainingItems.map((item) => `${item.cambridge} ${item.label}`).join("；");
+      row.ieltsModule = "五份口语和写作；仅C11T3、C12T4含听力。每份整理60分钟；当日 IELTS 总时间：12小时35分钟";
       row.limits = row.ieltsModule;
-      row.projectPlan = `${row.projectPhase}；当日 IELTS 5份三科补练（任意时段），实验按进度安排`;
+      row.projectPlan = `${row.projectPhase}；当日 IELTS 5份补练（任意时段），实验按进度安排`;
+    }
+    if (listeningDays[date]) {
+      for (const [code, parts, minutes] of listeningDays[date]) {
+        row.trainingItems.push({
+          id: `listening-${date}-${code}`, order: row.trainingItems.length + 1, kind: "supplement",
+          cambridge: code, title: `${code} 听力 ${parts}`, label: `听力 ${parts} · 任意时段`,
+          module: `任意时段｜听力${minutes}分钟 + 整理${minutes}分钟`,
+          duration: `${2 * minutes}分钟（含整理）`, durationMinutes: 2 * minutes,
+          preferredHour: null, blockHours: Math.ceil(2 * minutes / 60), status: "未开始",
+        });
+      }
+      row.cambridge = row.trainingItems.map((item) => item.cambridge).join(" + ");
+      row.ieltsPriority = "固定";
+      row.ieltsPlan = row.trainingItems.map((item) => item.title).join("；");
+      row.limits = row.ieltsModule = "仅听力：六个Part约60分钟，另留60分钟整理，共2小时";
+      row.projectPlan = row.projectPlan.replace("当日不排 IELTS", "仅听力补练");
+    }
+    if (reviewDates.has(date)) {
+      for (const [id, title] of [["writing", "作文笔记整理背诵"], ["speaking", "GPT口语整理复习"]]) {
+        row.trainingItems.push({
+          id: `review-${date}-${id}`, order: row.trainingItems.length + 1, kind: "review",
+          title, label: "笔记复习 · 任意时段", module: `任意时段｜${title}`,
+          duration: "建议30分钟", durationMinutes: 30, preferredHour: null, blockHours: 1, status: "未开始",
+        });
+      }
+      row.ieltsPriority = "固定";
+      const review = "作文笔记整理背诵、GPT口语整理复习";
+      row.ieltsPlan = placed ? `${row.ieltsPlan}；${review}` : review;
+      row.limits = row.ieltsModule = placed ? "1份完整模考（预留4小时）＋两项复习（各建议30分钟）" : "只做两项复习（各建议30分钟），不做模考";
+      row.projectPlan = placed ? `${row.projectPlan}；另有两项复习` : row.projectPlan.replace("当日不排 IELTS", "仅作文与口语复习");
     }
     mainPlan.push(row);
   }
 
   window.IELTS_PLANNER_DATA = {
     generatedAt: "2026-11-28T00:00:00.000+08:00",
-    source: "12/6五份只补听力、口语、写作；12/7、12/8各两份完整真题。其他日期沿用原周规则与节假日例外，训练均为任意时段。",
+    source: "12/9、16均分三份听力；12/13、20各一份模考加笔记复习；12/26、27只复习；12/28至31每天两份模考。",
     mainPlan, dailyTemplates: [], projectCatalog,
     autoPlan: { startDate, recordStartDate, resetFromDate, routineStartDate, endDate: mainPlan.at(-1).date, examDate: "2027-01-15", travelPeriod, weeklyPaperCounts, fullPaceStartDate, fullPaceWeeklyPaperCounts, dailyPaperCounts, dailyPreferredHours, dailyPreferredPeriods, minDailyPapers: 0, maxDailyPapers: 2 },
     researchPhases: [
@@ -183,10 +224,10 @@
     ],
     testBank: {
       range: "Cambridge 11–21", perBook: 4, total: testBank.length,
-      excludedCodes, scheduled: nextTest, scheduledSlots: nextTest + catchUpCodes.length,
+      excludedCodes, scheduled: nextTest, scheduledSlots: mainPlan.reduce((sum, row) => sum + row.trainingItems.length, 0),
       scheduledCodes: testBank.map((item) => item.code), remainingCodes: [], retakeCodes: [],
     },
-    planVersion: "2026-12-06-catchup-v50",
+    planVersion: "2026-12-07-listening-v51",
     recordStartDate,
     resetFromDate,
   };

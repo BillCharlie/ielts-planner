@@ -2067,8 +2067,12 @@
     // stale — say where the papers went instead of pretending they are still here.
     const awayNote = !trainingItems.length && rescheduledAway.length ? rescheduleAwayNote(rescheduledAway) : "";
     el.selectedDayType.innerHTML = `${formatDate(selectedDate)} ${tagForDay(normalizedDayType(plan))}`;
-    el.selectedDateTitle.textContent = `${plan.weekday || template.weekday || ""} ${trainingItems.length ? `${trainingItems.length}份 IELTS 训练` : awayNote || plan.ieltsPlan || template.mainTask || "自由计划"}`;
-    el.summaryIelts.textContent = trainingItems.length ? `${trainingItems.length}份 IELTS 训练` : awayNote || plan.ieltsPlan || "无";
+    const reviews = trainingItems.filter((item) => item.kind === "review").length;
+    const countLabel = reviews
+      ? [trainingItems.length > reviews ? `${trainingItems.length - reviews}份训练` : "", `${reviews}项复习`].filter(Boolean).join("＋")
+      : `${trainingItems.length}份 IELTS 训练`;
+    el.selectedDateTitle.textContent = `${plan.weekday || template.weekday || ""} ${trainingItems.length ? countLabel : awayNote || plan.ieltsPlan || template.mainTask || "自由计划"}`;
+    el.summaryIelts.textContent = trainingItems.length ? countLabel : awayNote || plan.ieltsPlan || "无";
     if (displayItems.length) {
       el.summaryIeltsDetail.innerHTML = renderTrainingItemsMarkup(displayItems, { toggleDate: selectedDate });
       bindOptionalToggles(el.summaryIeltsDetail);
@@ -3608,9 +3612,12 @@
   function migratePlanState(candidate) {
     const planVersion = data.planVersion || "";
     if (!planVersion || candidate.planVersion === planVersion) return candidate;
-    if (candidate.planVersion === "2026-11-29-c11t1-done-v49" && planVersion === "2026-12-06-catchup-v50") {
-      const revised = data.mainPlan.filter((row) => row.date >= "2026-12-06" && row.date <= "2026-12-08");
+    const from49 = candidate.planVersion === "2026-11-29-c11t1-done-v49";
+    if ((from49 || candidate.planVersion === "2026-12-06-catchup-v50") && planVersion === "2026-12-07-listening-v51") {
+      const revised = data.mainPlan.filter(({ date }) => date === "2026-12-06" || date === "2026-12-09"
+        || (from49 && date >= "2026-12-07" && date <= "2026-12-08") || date >= "2026-12-13");
       const retired = new Set();
+      const updated = new Map();
       for (const fresh of revised) {
         const row = candidate.planRows.find((old) => old.date === fresh.date);
         if (!row) {
@@ -3620,15 +3627,28 @@
         for (const old of row.trainingItems || []) {
           if (!fresh.trainingItems.some((item) => item.id === old.id)) retired.add(old.id);
         }
-        const items = fresh.trainingItems.map((item) => row.trainingItems?.find((old) => old.id === item.id) || { ...item });
+        const items = fresh.trainingItems.map((item) => {
+          const existing = row.trainingItems?.find((old) => old.id === item.id);
+          if (fresh.date === "2026-12-06" && existing && existing.module !== item.module) {
+            updated.set(item.id, item);
+            return { ...existing, ...item, status: existing.status || item.status };
+          }
+          return existing || { ...item };
+        });
         Object.assign(row, { trainingItems: items, cambridge: fresh.cambridge, ieltsPlan: fresh.ieltsPlan,
           ieltsModule: fresh.ieltsModule, ieltsPriority: fresh.ieltsPriority, limits: fresh.limits });
-        if (row.projectPlan?.includes("当日 IELTS")) row.projectPlan = fresh.projectPlan;
+        if (/IELTS/.test(row.projectPlan || "")) row.projectPlan = fresh.projectPlan;
       }
       candidate.ieltsMoves = candidate.ieltsMoves.filter((move) => !retired.has(move.itemId));
+      for (const move of candidate.ieltsMoves) {
+        const item = updated.get(move.itemId);
+        if (item) Object.assign(move, { label: item.label, module: item.module, duration: item.duration });
+      }
       for (const [date, slots] of Object.entries(candidate.schedule || {})) {
         for (const [hour, slot] of Object.entries(slots)) {
           const prefix = `${date}:ielts:`;
+          const changed = slot?.taskId?.startsWith(prefix) && updated.get(slot.taskId.slice(prefix.length));
+          if (changed) slot.text = [changed.title, changed.module, changed.cambridge, `用时：${changed.duration}`].join(" - ");
           if (slot?.taskId?.startsWith(prefix) && retired.has(slot.taskId.slice(prefix.length))) {
             delete slots[hour];
             if (candidate.savedSlots?.[date]) delete candidate.savedSlots[date][hour];
