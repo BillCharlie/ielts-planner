@@ -330,14 +330,38 @@ test("each French application has one outreach day and a separate conditional fo
   const scheduling = app.slice(app.indexOf("  const FRANCE_APPLICATIONS"), app.indexOf("  const GATE_GANTT_MONTHS"));
   const { roster, tasks } = vm.runInNewContext(scheduling + "; ({ roster: OUTREACH_ROSTER, tasks: APPLICATION_MILESTONES })");
   for (const [suffix, date, follow] of [
-    ["farid-medjdoub", "2026-12-09", "2027-01-13"], ["laplace-richardeau", "2026-12-11", "2027-01-04"],
-    ["cea-leti", "2026-12-14", "2027-01-06"], ["laas-morancho", "2026-12-15", "2027-01-12"],
+    ["farid-medjdoub", "2027-01-20", "2027-02-03"], ["laplace-richardeau", "2027-01-27", "2027-02-10"],
+    ["cea-leti", "2026-12-18", "2027-01-06"], ["laas-morancho", "2026-12-18", "2027-01-13"],
   ]) {
     const id = "eu-adv-fr-" + suffix;
     assert.deepEqual(Array.from(roster.filter((r) => r.advisors.includes(id)), (r) => r.date), [date]);
-    assert.ok(tasks.some((t) => t.id === `roster9:${date}:${id}` && !t.done));
+    assert.ok(tasks.some((t) => t.id.startsWith("roster9:") && t.id.endsWith(id) && t.date === date && !t.done));
     assert.ok(tasks.some((t) => t.id === `follow:${id}:v1` && t.date === follow));
   }
+});
+
+test("two dedicated prep days, then one send per target, with spare capacity for conditional follow-ups", async () => {
+  const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
+  const scheduling = app.slice(app.indexOf("  const FRANCE_APPLICATIONS"), app.indexOf("  const GATE_GANTT_MONTHS"));
+  const { roster, tasks, sendId } = vm.runInNewContext(scheduling + "; ({ roster: ACTIVE_OUTREACH, tasks: APPLICATION_MILESTONES, sendId })");
+  const dates = new Map();
+  function book(date, id) {
+    if (!dates.has(date)) dates.set(date, new Set());
+    dates.get(date).add(id);
+    if (id.endsWith("laplace-richardeau")) dates.get(date).add("cc-tremouilles");
+  }
+  for (const r of roster) {
+    const id = r.advisors[0];
+    for (const offset of [0, 1, 2]) {
+      const expected = new Date(Date.parse(r.date) - offset * 86400000).toISOString().slice(0, 10);
+      const matches = tasks.filter((t) => t.id === (offset ? `outreach-prep:${id}:${offset}` : sendId(r)));
+      assert.equal(matches.length, 1);
+      assert.equal(matches[0].date, expected);
+      book(expected, id);
+    }
+  }
+  for (const t of tasks.filter((t) => t.id.startsWith("follow:"))) book(t.date, t.id.split(":")[1]);
+  for (const [date, people] of dates) assert.ok(people.size <= 2, date + ": " + [...people]);
 });
 
 test("renders all merged planning surfaces and persists roadmap state", async () => {
@@ -394,7 +418,7 @@ test("renders all merged planning surfaces and persists roadmap state", async ()
   assert.match(app, /function renderEuropePanel/);
   // 排班是唯一来源：甘特「导师研究」与日历节点都由 OUTREACH_ROSTER 产生。
   assert.match(app, /const OUTREACH_ROSTER = \[/);
-  assert.match(app, /id: `roster9:\$\{row\.date\}:\$\{row\.advisors\?\.\[0\] \|\| index\}`/);
+  assert.match(app, /const rosterId = /);
   assert.match(app, /本月导师研究 · 按截止排序/);
   // 旧版 roster id 必须一次退役，否则新旧并存。
   assert.match(app, /const LEGACY_ROSTER_IDS = \[/);
@@ -432,13 +456,13 @@ test("renders all merged planning surfaces and persists roadmap state", async ()
   assert.match(app, /date: "2026-12-15"[\s\S]{0,100}who: "Yi Zhang/);
   assert.match(app, /date: "2026-12-22"[\s\S]{0,100}who: "Matteo Meneghini/);
   assert.match(app, /date: "2026-12-02"[\s\S]{0,100}who: "David Moran/);
-  assert.match(app, /date: "2026-12-07"[\s\S]{0,100}who: "Ray Hueting/);
-  assert.match(app, /date: "2026-12-08"[\s\S]{0,100}who: "Andrzej Taube/);
-  assert.match(app, /date: "2026-12-16"[\s\S]{0,100}who: "Edward Wasige/);
-  assert.match(app, /date: "2026-12-17"[\s\S]{0,100}who: "Samaneh Sharbati/);
-  assert.match(app, /date: "2026-12-18"[\s\S]{0,100}who: "Enrique Maset/);
+  assert.match(app, /date: "2027-01-05"[\s\S]{0,100}who: "Ray Hueting/);
+  assert.match(app, /date: "2026-12-10"[\s\S]{0,100}who: "Andrzej Taube/);
+  assert.match(app, /date: "2026-12-22"[\s\S]{0,100}who: "Edward Wasige/);
+  assert.match(app, /date: "2027-01-12"[\s\S]{0,100}who: "Samaneh Sharbati/);
+  assert.match(app, /date: "2027-01-20"[\s\S]{0,100}who: "Enrique Maset/);
   assert.match(app, /date: "2027-01-05"[\s\S]{0,100}who: "Niklas Rorsman/);
-  assert.match(app, /date: "2027-01-07"[\s\S]{0,100}who: "Xavier Perpiñà/);
+  assert.match(app, /date: "2027-01-12"[\s\S]{0,100}who: "Xavier Perpiñà/);
   assert.match(app, /Edward Wasige[\s\S]{0,350}条件备选/);
   assert.match(app, /eu:glasgow-scholarship-deadline-v1[\s\S]{0,180}date: "2027-01-31"/);
   assert.match(app, /id: "eu:epfl-sent-v2"[\s\S]{0,180}done: true[\s\S]{0,220}replaces: \["eu:epfl-round1-v1", "eu:epfl-round2-v1"\]/);
@@ -532,7 +556,7 @@ test("renders all merged planning surfaces and persists roadmap state", async ()
   assert.match(app, /data-track="research"[\s\S]*data-track="external"[\s\S]*data-track="application"[\s\S]*data-track="ielts"/);
   assert.match(html, /<th colspan="8">/);
   // 原定目标与新增队列的里程碑都要同时供月计划与日计划使用。
-  assert.match(app, /APPLICATION_MILESTONES[\s\S]*eu:dc6-deadline-v1[\s\S]*date: "2026-12-15"/);
+  assert.match(app, /APPLICATION_MILESTONES[\s\S]*eu:dc6-deadline-v1[\s\S]*date: "2026-12-11"/);
   assert.match(app, /APPLICATION_MILESTONES[\s\S]*hk:hkust-deadline-v2[\s\S]*date: "2027-06-01"/);
   assert.match(app, /sharedDayMarkup\(item\.date, "application"\)/);
   assert.match(app, /2027\/1\/15|2027-01-15/);
@@ -613,13 +637,13 @@ test("renders all merged planning surfaces and persists roadmap state", async ()
   assert.match(html, /口语常用词汇/);
   assert.match(html, /planning-tasks\.js\?v=20261206-ielts/);
   assert.match(html, /xlsx-export\.js\?v=20261206-ielts/);
-  assert.match(html, /app\.js\?v=20261207-france/);
+  assert.match(html, /app\.js\?v=20261207-groups/);
   assert.match(html, /ielts-moves\.js\?v=20261206-ielts/);
   assert.match(sw, /ielts-moves\.js/);
   for (const id of ["ieltsReschedulePanel", "rescheduleToggle", "rescheduleBody", "reschedulePendingCount"]) {
     assert.match(html, new RegExp(`id=["']${id}["']`));
   }
-  assert.match(sw, /planner-notebook-v131-france/);
+  assert.match(sw, /planner-notebook-v132-groups/);
   assert.doesNotMatch(app, /ieltsExamCountdown|iedmsCountdown|iwnCountdown|function countdownLabel/);
   assert.match(html, /台湾四位导师申请时间线[\s\S]*2027\/03\/15/);
   const taiwanPanel = html.slice(html.indexOf('<section class="hk-application-panel tw-application-panel"'), html.indexOf('<section class="hk-application-panel eu-application-panel"'));

@@ -28,51 +28,64 @@
   // 不另外维护一份，避免两边讲不一样的话。
   // batch 1=GaN power device（TCAD／制程／可靠性）2=转换器／电源电路 3=GaN RF（只欧洲）
   const FRANCE_APPLICATIONS = [
-    { id: "eu-adv-fr-farid-medjdoub", school: "Lille · IEMN WIND", name: "Farid Medjdoub", date: "2026-12-09",
+    { id: "eu-adv-fr-farid-medjdoub", school: "Lille · IEMN WIND", name: "Farid Medjdoub", date: "2027-01-20", previousDate: "2026-12-09",
       email: "farid.medjdoub@iemn.fr", focus: "1200 V normally-off GaN-on-Si、back barrier 与缓冲层陷阱",
       note: "读 Abid 2021、2022 后附 CV 和 RP，询问 2027 功率开关题目及 ENGSYS 博士合约。2026 公告是 RF PIN 二极管，不是这份 RP 的职缺。导师同意后再按当届表格与 ADUM 流程办理。",
       url: "https://egengsys.univ-lille.fr/en/before-phd/application-to-a-phd",
-      follow: "2027-01-13", next: "若未回复，跟进一次；核对 2027 ENGSYS 题目，不沿用 2026 年截止。" },
-    { id: "eu-adv-fr-laplace-richardeau", school: "Toulouse · LAPLACE", name: "Frédéric Richardeau", date: "2026-12-11",
+      follow: "2027-02-03", next: "若未回复，跟进一次；核对 2027 ENGSYS 题目，不沿用 2026 年截止。" },
+    { id: "eu-adv-fr-laplace-richardeau", school: "Toulouse · LAPLACE", name: "Frédéric Richardeau", date: "2027-01-27", previousDate: "2026-12-11",
       email: "frederic.richardeau@laplace.univ-tlse.fr", focus: "低压 p-GaN HEMT 可靠性、陷阱诊断与 48 V 栅极驱动",
       note: "读完笔记中的三篇论文后，寄 CV 和 RP 给 Richardeau，同一封抄送 LAAS 的 David Trémouilles。询问 2027 共同指导与 GEETS／CIFRE 经费；旧的 TCAD 招聘不是本轮职缺。",
       url: "https://www.laplace.univ-tlse.fr/en/cs-en/",
-      follow: "2027-01-04", next: "假期后若两人都未回复，在原联络信跟进一次；若已有一位回复，沿同一封信讨论。" },
-    { id: "eu-adv-fr-cea-leti", school: "Grenoble · CEA-Leti", name: "Charlotte Le Royer（转介人选）", date: "2026-12-14",
+      follow: "2027-02-10", next: "假期后若两人都未回复，在原联络信跟进一次；若已有一位回复，沿同一封信讨论。" },
+    { id: "eu-adv-fr-cea-leti", school: "Grenoble · CEA-Leti", name: "Charlotte Le Royer（转介人选）", date: "2026-12-18", previousDate: "2026-12-14",
       focus: "多通道 GaN Fin-HEMT 的栅极、侧壁迁移率与 3D TCAD",
       note: "备妥 CV、RP、求职信；核实 Le Royer 联系方式后，请她转介项目负责人。2026-42693 是 2027 年 3 月开始的六个月 M2 实习，不申请实习。询问未参加实习能否申请相关博士，以及 2027 年 9 月指开放申请还是入学。",
       url: "https://www.emploi.cea.fr/job/emploi-developpement-de-transistors-fin-hemt-gan-multicanaux-avances-pour-datacenters-ia_42693.aspx?LCID=2057",
       follow: "2027-01-06", next: "若无回复，核实 Julien Buckley 或 Blend Mohamad 后只联系其中一位，询问博士入口。" },
-    { id: "eu-adv-fr-laas-morancho", school: "Toulouse · LAAS-CNRS ISGE", name: "Frédéric Morancho", date: "2026-12-15",
+    { id: "eu-adv-fr-laas-morancho", school: "Toulouse · LAAS-CNRS ISGE", name: "Frédéric Morancho", date: "2026-12-18", previousDate: "2026-12-15",
       email: "frederic.morancho@laas.fr", focus: "常关型 GaN 功率器件：纳米结构 p-GaN 栅极、再生长界面与 TCAD",
       note: "读 Rouly 论文后只寄 Morancho，附 CV、RP；可提 Patrick Austin 共同指导，不另寄一封。询问 2027 题目与 36 个月经费；追踪 LAAS／CNRS／GEETS，不投现有 RF 题目。",
       url: "https://www.laas.fr/en/teams/isge/composants-et-fonction-de-puissance/",
-      follow: "2027-01-12", next: "若未回复，跟进一次并复查 LAAS、CNRS UPR8001 与 GEETS 职缺。" },
+      follow: "2027-01-13", next: "若未回复，跟进一次并复查 LAAS、CNRS UPR8001 与 GEETS 职缺。" },
   ];
   const OUTREACH_ROSTER = [
     { date: "2026-11-24", batch: 1, lane: "欧洲", who: "Elison Matioli", where: "EPFL POWERlab", tier: "已寄出", why: "联系／申请已完成；保留回信与补件追踪" , advisors: ["eu-adv-ch-matioli"], done: true },
     { date: "2026-11-29", batch: 1, lane: "欧洲", who: "Benoit Bakeroot", where: "Ghent · BESCAPE DC6", tier: "已提交", why: "申请已完成；12/15前只确认寄达、附件与后续补件" , advisors: ["eu-adv-be-bakeroot"], done: true },
     { date: "2026-12-02", batch: 1, lane: "欧洲", who: "David Moran", where: "University of Glasgow", tier: "优先联系", why: "先确认normally-off GaN／atomic-layer-etching题目与funding；衔接1/31奖学金流程" , advisors: ["eu-adv-uk-david-moran"] },
-    { date: "2026-12-07", batch: 1, lane: "欧洲", who: "Ray Hueting", where: "University of Twente", tier: "资金询问", why: "询问2027 GaN device／TCAD opening；目前未查到Hueting名下公开职缺" , advisors: ["eu-adv-nl-ray-hueting"] },
-    { date: "2026-12-08", batch: 1, lane: "欧洲", who: "Andrzej Taube", where: "Lukasiewicz-IMiF", tier: "高匹配询问", why: "对接WBG Pilot Line、p-NiO normally-off gate、buffer-free与vertical GaN，询问博士资金" , advisors: ["eu-adv-pl-andrzej-taube"] },
+    { date: "2027-01-05", previousDate: "2026-12-07", batch: 1, lane: "欧洲", who: "Ray Hueting", where: "University of Twente", tier: "资金询问", why: "询问2027 GaN device／TCAD opening；目前未查到Hueting名下公开职缺" , advisors: ["eu-adv-nl-ray-hueting"] },
+    { date: "2026-12-10", previousDate: "2026-12-08", batch: 1, lane: "欧洲", who: "Andrzej Taube", where: "Lukasiewicz-IMiF", tier: "高匹配询问", why: "对接WBG Pilot Line、p-NiO normally-off gate、buffer-free与vertical GaN，询问博士资金" , advisors: ["eu-adv-pl-andrzej-taube"] },
     { date: "2026-12-10", batch: 1, lane: "欧洲", who: "Martin Kuball", where: "University of Bristol · CDTR", tier: "提交", why: "提交定制材料，聚焦GaN器件热管理、可靠性、陷阱与电热量测" , advisors: ["eu-adv-uk-martin-kuball"] },
     { date: "2026-12-15", batch: 1, lane: "HK", who: "Kevin J. Chen", where: "HKUST", tier: "普通PhD提交", why: "提交定制信＋CV＋一页研究匹配摘要；询问2027 Fall funded PhD quota" , advisors: ["hk-adv-hkust-kevin"] },
     { date: "2026-12-15", batch: 1, lane: "HK", who: "Yi Zhang", where: "PolyU", tier: "普通PhD提交", why: "提交定制信＋CV＋research proposal摘要；询问PRPgS／导师资助名额" , advisors: ["hk-adv-polyu-yizhang"] },
-    { date: "2026-12-16", batch: 1, lane: "欧洲", who: "Edward Wasige", where: "University of Glasgow", tier: "条件备选", why: "仅在Moran无正面回覆或方向不合时联系，避免同校同时投递显得方向分散" , advisors: ["eu-adv-uk-edward-wasige"] },
-    { date: "2026-12-17", batch: 1, lane: "欧洲", who: "Samaneh Sharbati", where: "University of Southern Denmark", tier: "资金询问", why: "询问CHIPS of Europe／vertical GaN后续博士资金；SDU无公开职缺时不能直接正式申请" , advisors: ["eu-adv-dk-samaneh-sharbati"] },
-    { date: "2026-12-18", batch: 1, lane: "欧洲", who: "Enrique Maset", where: "University of Valencia", tier: "资金询问", why: "确认2027指导与funding；正式2027/28申请日期尚未公布" , advisors: ["eu-adv-es-enrique-maset"] },
+    { date: "2026-12-22", previousDate: "2026-12-16", batch: 1, lane: "欧洲", who: "Edward Wasige", where: "University of Glasgow", tier: "条件备选", why: "仅在Moran无正面回覆或方向不合时联系，避免同校同时投递显得方向分散" , advisors: ["eu-adv-uk-edward-wasige"] },
+    { date: "2027-01-12", previousDate: "2026-12-17", batch: 1, lane: "欧洲", who: "Samaneh Sharbati", where: "University of Southern Denmark", tier: "资金询问", why: "询问CHIPS of Europe／vertical GaN后续博士资金；SDU无公开职缺时不能直接正式申请" , advisors: ["eu-adv-dk-samaneh-sharbati"] },
+    { date: "2027-01-20", previousDate: "2026-12-18", batch: 1, lane: "欧洲", who: "Enrique Maset", where: "University of Valencia", tier: "资金询问", why: "确认2027指导与funding；正式2027/28申请日期尚未公布" , advisors: ["eu-adv-es-enrique-maset"] },
     { date: "2026-12-22", batch: 1, lane: "欧洲", who: "Matteo Meneghini", where: "University of Padua", tier: "简章待公布", why: "先联系研究契合；追踪 43rd cycle Information Engineering 正式 call" , advisors: ["eu-adv-it-meneghini"] },
     { date: "2027-01-05", batch: 1, lane: "欧洲", who: "Niklas Rorsman", where: "Chalmers University of Technology", tier: "2027机会询问", why: "节后询问C3NiT后续计划、successor funding与GaN power device博士名额" , advisors: ["eu-adv-se-niklas-rorsman"] },
-    { date: "2027-01-07", batch: 1, lane: "欧洲", who: "Xavier Perpiñà", where: "IMB-CNM-CSIC／UAB", tier: "结果更新后联系", why: "带入12/20后的新器件结果，询问thermal imaging／degradation方向与2027 funding" , advisors: ["eu-adv-es-xavier-perpina"] },
+    { date: "2027-01-12", previousDate: "2027-01-07", batch: 1, lane: "欧洲", who: "Xavier Perpiñà", where: "IMB-CNM-CSIC／UAB", tier: "结果更新后联系", why: "带入12/20后的新器件结果，询问thermal imaging／degradation方向与2027 funding" , advisors: ["eu-adv-es-xavier-perpina"] },
     { date: "2027-02-08", batch: 1, lane: "台湾", who: "黄敬源 Roy King-Yuen Wong", where: "NTHU", tier: "优先 1", why: "台湾首选：wide-bandgap power／RF device、GaN-on-Si、制程、模型、可靠度与热管理都能接上现有研究" , advisors: ["tw-adv-nthu-kywong"] },
     { date: "2027-02-15", batch: 1, lane: "台湾", who: "吴添立 Tian-Li Wu", where: "NYCU", tier: "优先 2", why: "p-GaN gate 可靠性＋AI 辅助器件设计；以 U-Net 建模与双通道 Tri-gate 经验切入" , advisors: ["tw-adv-nycu-tlwu"] },
     { date: "2027-02-22", batch: 1, lane: "台湾", who: "李义明 Yi-Ming Li", where: "NYCU", tier: "优先 3", why: "器件模拟／TCAD、统计变异与机器学习辅助设计；聚焦模型与实验结构的衔接" , advisors: ["tw-adv-nycu-ymli"] },
     { date: "2027-03-01", batch: 1, lane: "台湾", who: "吴肇欣 Chao-Hsin (Wayne) Wu", where: "NTU · IOED Lab", tier: "优先 4", why: "双通道 Fin-HEMT small-signal／compact model 与现有结构直接重叠；确认博士主线能否延伸到 power switching" , advisors: ["tw-adv-ntu-chwu"] },
-    ...FRANCE_APPLICATIONS.map((f) => ({ date: f.date, batch: 1, lane: "欧洲", who: f.name, where: f.school,
+    ...FRANCE_APPLICATIONS.map((f) => ({ date: f.date, previousDate: f.previousDate, batch: 1, lane: "欧洲", who: f.name, where: f.school,
       tier: "博士询问", why: f.note, advisors: [f.id] })),
   ].sort((a, b) => a.date.localeCompare(b.date));
 
   const BATCH_LABEL = { 0: "节点", 1: "第一批", 2: "第二批", 3: "第三批" };
+  const ACTIVE_OUTREACH = OUTREACH_ROSTER.filter((r) => r.date >= "2026-12-07" && !r.done);
+  const FIXED_SEND_IDS = {
+    "eu-adv-uk-martin-kuball": "eu:bristol-kuball-submit-v1",
+    "hk-adv-hkust-kevin": "hk:email-kevin-v2", "hk-adv-polyu-yizhang": "hk:email-yi-v2",
+    "eu-adv-it-meneghini": "eu:padua-contact-v1",
+  };
+  const rosterId = (r) => `roster9:${r.previousDate || r.date}:${r.advisors[0]}`;
+  const sendId = (r) => FIXED_SEND_IDS[r.advisors[0]] || rosterId(r);
+  function prepDate(date, daysBefore) {
+    const d = new Date(date + "T00:00:00Z");
+    d.setUTCDate(d.getUTCDate() - daysBefore);
+    return d.toISOString().slice(0, 10);
+  }
 
   function rosterForMonth(month) {
     const prefix = `${month.replace("/", "-")}-`;
@@ -88,7 +101,7 @@
       <ol>${rows.map((row) => `
         <li class="batch-${safeAttr(String(row.batch))}">
           <span class="outreach-week">${safe(row.date.slice(5).replace("-", "/"))}</span>
-          <span class="outreach-batch">${safe(BATCH_LABEL[row.batch] || "")}</span>
+          <span class="outreach-batch">${row.date >= "2026-12-07" ? "寄信" : safe(BATCH_LABEL[row.batch] || "")}</span>
           ${!row.advisors?.length
             ? `<span class="outreach-who">${safe(row.who)}</span>`
             : `<button type="button" class="outreach-who is-link" data-goto-advisor="${safeAttr(row.advisors[0])}" title="跳到 PhD 申请页的 ${safeAttr(row.who)}">${safe(row.who)}</button>`}
@@ -113,7 +126,6 @@
     "hk:polyu-deadline", "hk:hkust-deadline",
   ];
   const APPLICATION_MILESTONES = [
-    { id: "fr:cea-prepare-v1", module: "application", lane: "欧洲", date: "2026-12-08", text: "CEA-Leti：读 Piotrowicz 2023、2024，核对 Fin-HEMT 资料与转介渠道，准备博士询问而非实习申请。" },
     { id: "fr:spring-check-v1", module: "application", lane: "欧洲", date: "2027-03-01", text: "法国春季内部检查：核对 Lille ENGSYS、Toulouse GEETS／CNRS 的 2027 公告；有导师与经费支持再正式申请。向 CEA 核对博士开放时间。" },
     ...FRANCE_APPLICATIONS.map((f) => ({ id: `follow:${f.id}:v1`, date: f.follow, module: "application", lane: "欧洲", text: `${f.school} · ${f.name}：${f.next}` })),
     { id: "foreign:targets-v2", module: "application", lane: "欧洲", date: "2026-11-29", replaces: [...LEGACY_APPLICATION_MILESTONE_IDS, "foreign:targets-v1"],
@@ -122,13 +134,12 @@
       text: "新增Glasgow、Twente、IMiF、SDU、Chalmers、Valencia及IMB-CNM老师；原定目标与时间不变，新队列按硬截止、资金窗口和联系前置条件排序。" },
     { id: "eu:epfl-sent-v2", module: "application", lane: "欧洲", date: "2026-11-24", done: true, replaces: ["eu:epfl-round1-v1", "eu:epfl-round2-v1"], text: "EPFL Elison Matioli 已寄出；后续只追踪回信与补件。" },
     { id: "eu:dc6-sent-v3", module: "application", lane: "欧洲", date: "2026-11-29", done: true, replaces: ["eu:dc6-docs-v1", "eu:dc6-package-v2", "eu:dc6-send-v2"], text: "Ghent BESCAPE DC6 已提交；后续只确认寄达、附件与补件。" },
-    { id: "eu:dc6-deadline-v1", module: "application", lane: "欧洲", date: "2026-12-15", text: "BESCAPE DC6 硬截止检查：确认申请已寄达、附件完整，并保存寄件记录。" },
+    { id: "eu:dc6-deadline-v1", module: "application", lane: "欧洲", date: "2026-12-11", text: "BESCAPE DC6 12/15硬截止前提前检查：确认申请已寄达、附件完整，并保存寄件记录。" },
     { id: "eu:bristol-kuball-submit-v1", module: "application", lane: "欧洲", date: "2026-12-10", replaces: ["eu:bristol-contact-v1", "eu:bristol-smith-submit-v2"], text: "先提交 Bristol Martin Kuball 定制材料：多通道FinFET的热与可靠性；Matthew Smith保留备选，不同时寄出。" },
-    { id: "eu:glasgow-application-v1", module: "application", lane: "欧洲", date: "2027-01-08", text: "Glasgow：若Moran确认愿意支持，完成Academic application与Engineering Scholarship application。" },
+    { id: "eu:glasgow-application-v1", module: "application", lane: "欧洲", date: "2027-01-07", text: "Glasgow：若Moran确认愿意支持，完成Academic application与Engineering Scholarship application。" },
     { id: "eu:glasgow-letter-check-v1", module: "application", lane: "欧洲", date: "2027-01-24", text: "Glasgow奖学金前置检查：确认导师已上传supporting letter，并检查两份申请状态。" },
     { id: "eu:glasgow-scholarship-deadline-v1", module: "application", lane: "欧洲", date: "2027-01-31", text: "Glasgow Engineering Scholarship截止；仅在导师支持与申请材料齐全时提交。" },
     { id: "eu:padua-contact-v1", module: "application", lane: "欧洲", date: "2026-12-22", text: "联系 Padua Matteo Meneghini：确认 43rd cycle Information Engineering 是否有 GaN device／TCAD／reliability 题目。" },
-    { id: "hk:email-prep-v2", module: "application", lane: "HK", date: "2026-12-12", replaces: ["hk:email-prep-v1"], text: "完成香港两封定制联系信：Kevin Chen版强调GaN器件／TCAD／制程，Yi Zhang版强调可靠度／失效分析／热管理；普通PhD路线，不参加HKPFS。" },
     { id: "hk:email-kevin-v2", module: "application", lane: "HK", date: "2026-12-15", replaces: ["hk:email-kevin-v1"], text: "提交 HKUST Kevin J. Chen 导师材料：附CV与一页研究匹配摘要，询问2027 Fall funded PhD quota与PGS支持。" },
     { id: "hk:email-yi-v2", module: "application", lane: "HK", date: "2026-12-15", replaces: ["hk:email-yi-v1"], text: "提交 PolyU Yi Zhang 导师材料：附CV与research proposal摘要，询问PRPgS／导师资助名额。" },
     { id: "hk:pair-docs-v1", module: "application", lane: "HK", date: "2027-01-08", text: "补齐两校普通PhD正式申请材料：成绩单、研究摘要、成果附件与推荐人资料。" },
@@ -140,15 +151,19 @@
     { id: "hk:hkust-deadline-v2", module: "application", lane: "HK", date: "2027-06-01", text: "HKUST ECE Fall 2027 非本地正式截止：Kevin J. Chen；rolling admission，不等到最后一天。" },
   ].concat(
     // 每周导师研究节点由 OUTREACH_ROSTER 产生：甘特排班与日历节点同一份名单。
-    OUTREACH_ROSTER.map((row, index) => ({
-      id: `roster9:${row.date}:${row.advisors?.[0] || index}`,
+    OUTREACH_ROSTER.filter((r) => !FIXED_SEND_IDS[r.advisors[0]]).map((row, index) => ({
+      id: rosterId(row),
       module: "application",
       lane: row.lane,
       date: row.date,
       replaces: rosterSupersedes(row, index),
-      text: `${BATCH_LABEL[row.batch]}：${row.who}（${row.where}${row.tier === "—" ? "" : ` · ${row.tier}`}）—— ${row.why}`,
+      text: `${row.date >= "2026-12-07" ? "寄信" : BATCH_LABEL[row.batch]}：${row.who}（${row.where}${row.tier === "—" ? "" : ` · ${row.tier}`}）—— ${row.why}`,
       done: Boolean(row.done),
     })),
+    ACTIVE_OUTREACH.flatMap((r) => [2, 1].map((n) => ({
+      id: `outreach-prep:${r.advisors[0]}:${n}`, module: "application", lane: r.lane,
+      date: prepDate(r.date, n), text: `${r.who}${r.tier === "条件备选" ? "（仅在 Moran 无正面回复时）" : ""}：${n === 2 ? "准备第1天，核对题目、论文与经费问题" : "准备第2天，定稿联系信，核对收件人与附件"}。`,
+    }))),
   );
   const GATE_GANTT_MONTHS = ["2026-09", "2026-10", "2026-11", "2026-12", "2027-01", "2027-02", "2027-03", "2027-04", "2027-05", "2027-06"];
   const RESEARCH_GANTT_BARS = [
@@ -205,13 +220,13 @@
       { 制程: "electrical measurement；C–V / Regrowth", Cadence: "Cadence 开始" },
       "每日一份完整真题；准备 2027/1/15 考试",
       { ISPSD: "12/16 截稿" },
-      { HK: "12/12 两封信定稿；12/15提交 Kevin Chen／Yi Zhang 导师材料", 欧洲: "原定Kuball／HK／Padua日期不变；新增Moran→Hueting→Taube→Wasige(条件)→Sharbati→Maset" },
+      { HK: "12/13–14 准备两封信；12/15提交 Kevin Chen／Yi Zhang 导师材料", 欧洲: "12/10 Kuball、Taube；12/18 CEA、Morancho；12/22 Padua、Wasige（条件）" },
       "12/15 通过 G2"],
     ["2027/01", "Diagnose",
       { 制程: "分析第一批结果；重测异常 device", Cadence: "电路／版图推进" },
       "",
       {},
-      { HK: "1/15 雅思；出分后主投 Kevin Chen／Yi Zhang", 欧洲: "1/05 Rorsman；1/07 Perpiñà；Glasgow 1/08申请、1/24确认推荐信、1/31奖学金截止" },
+      { HK: "1/15 雅思；出分后主投 Kevin Chen／Yi Zhang", 欧洲: "1/05 Rorsman、Hueting；1/12 Sharbati、Perpiñà；1/20 Maset、Lille；1/27 LAPLACE；Glasgow 1/07申请、1/24确认推荐信、1/31奖学金截止" },
       "A：只做有限补实验"],
     ["2027/02", "Controlled iteration",
       { 制程: "第二轮 device／必要补测", TCAD: "TCAD–experiment comparison" },
@@ -307,26 +322,26 @@
       url: "https://www.gla.ac.uk/schools/engineering/phdopportunities/" },
     { id: "eu-adv-nl-ray-hueting", region: "eu", school: "University of Twente", name: "Ray J. E. Hueting", tier: "A+", match: "8.5", studyOrder: 9, status: "准备联系",
       focus: "semiconductor device physics、power device modeling、GaN／wide-bandgap devices、TCAD",
-      note: "12/07联系，询问2027 GaN device／TCAD funded opening。当前查到的Twente BESCAPE 12/31职缺由Thiago Batista Soeiro负责，不是Hueting名下项目，不能混写成Hueting的硬截止；给Hueting的信以研究与资金询问为主。",
+      note: "1/05联系，询问2027 GaN device／TCAD funded opening。当前查到的Twente BESCAPE 12/31职缺由Thiago Batista Soeiro负责，不是Hueting名下项目，不能混写成Hueting的硬截止；给Hueting的信以研究与资金询问为主。",
       url: "https://people.utwente.nl/r.j.e.hueting" },
     { id: "eu-adv-pl-andrzej-taube", region: "eu", school: "Lukasiewicz-IMiF", name: "Andrzej Taube", tier: "S+", match: "9.5", studyOrder: 10, status: "准备联系",
       email: "andrzej.taube@imif.lukasiewicz.gov.pl",
       focus: "p-NiO normally-off GaN gate、buffer-free GaN、vertical GaN、WBG process pilot line",
-      note: "12/08联系。Taube协调WBG Pilot Line（2025–2029），且p-NiO normally-off gate、buffer-free与vertical GaN都与现有制程／器件主线高度重叠；目前没有查到公开博士硬截止，因此重点询问项目内博士资金、合作大学与正式申请入口。",
+      note: "12/10联系。Taube协调WBG Pilot Line（2025–2029），且p-NiO normally-off gate、buffer-free与vertical GaN都与现有制程／器件主线高度重叠；目前没有查到公开博士硬截止，因此重点询问项目内博士资金、合作大学与正式申请入口。",
       url: "https://imif.lukasiewicz.gov.pl/projekty/wide-band-gap-wbg-pilot-line/" },
     { id: "eu-adv-uk-edward-wasige", region: "eu", school: "University of Glasgow", name: "Edward Wasige", tier: "S", match: "9", studyOrder: 11, status: "暂停",
       focus: "vertical／wrap-around GaN FinFET、GaN RF and power electronics、device fabrication",
-      note: "Glasgow条件备选，不与David Moran同时寄。仅当Moran在12月中旬前无正面回覆或项目方向不合时，于12/16启动；邮件聚焦wrap-around vertical GaN FinFET，并先确认国际生funding。官方页面要求潜在学生先以CV与简短研究说明进行informal contact。",
+      note: "Glasgow条件备选，不与David Moran同时寄。仅当Moran在12月中旬前无正面回覆或项目方向不合时，于12/22启动；邮件聚焦wrap-around vertical GaN FinFET，并先确认国际生funding。官方页面要求潜在学生先以CV与简短研究说明进行informal contact。",
       url: "https://special.lib.gla.ac.uk/schools/engineering/staff/edwardwasige/" },
     { id: "eu-adv-dk-samaneh-sharbati", region: "eu", school: "University of Southern Denmark", name: "Samaneh Sharbati", tier: "A", match: "8", studyOrder: 12, status: "准备联系",
       email: "sharbati@sdu.dk",
       focus: "GaN power devices、vertical GaN、cleanroom process、wide-bandgap semiconductor technology",
-      note: "12/17联系，询问CHIPS of Europe与vertical GaN项目是否衍生2027 funded PhD。SDU没有公开职缺时不接受unsolicited formal application，因此这一步只做研究／资金询问；另须提前确认成绩换算与博士入学门槛。",
+      note: "1/12联系，询问CHIPS of Europe与vertical GaN项目是否衍生2027 funded PhD。SDU没有公开职缺时不接受unsolicited formal application，因此这一步只做研究／资金询问；另须提前确认成绩换算与博士入学门槛。",
       url: "https://portal.findresearcher.sdu.dk/en/persons/samaneh-sharbati/" },
     { id: "eu-adv-es-enrique-maset", region: "eu", school: "University of Valencia", name: "Enrique Maset Sancho", tier: "A", match: "8", studyOrder: 13, status: "准备联系",
       email: "enrique.maset@uv.es",
       focus: "power electronics、GaN converters、high-frequency power conversion、device application",
-      note: "12/18联系，确认2027是否亲自收博士与可用funding。2027/28正式日期尚未公布；上一轮普通预注册为2026/05/05–06/23，只用来预留春季材料窗口，不当作新一轮硬截止。此目标研究匹配尚可，但资金与指导连续性须先确认。",
+      note: "1/20联系，确认2027是否亲自收博士与可用funding。2027/28正式日期尚未公布；上一轮普通预注册为2026/05/05–06/23，只用来预留春季材料窗口，不当作新一轮硬截止。此目标研究匹配尚可，但资金与指导连续性须先确认。",
       url: "https://www.uv.es/uvweb/doctoral-electronic-engineering/en/admission-enrolment/admissions-/preregistration-calendar-1286009026039.html" },
     { id: "eu-adv-se-niklas-rorsman", region: "eu", school: "Chalmers University of Technology", name: "Niklas Rorsman", tier: "A+", match: "8.5", studyOrder: 14, status: "准备联系",
       email: "niklas.rorsman@chalmers.se",
@@ -335,7 +350,7 @@
       url: "https://www.chalmers.se/en/persons/rorsman/" },
     { id: "eu-adv-es-xavier-perpina", region: "eu", school: "IMB-CNM-CSIC／UAB", name: "Xavier Perpiñà", tier: "B+", match: "7", studyOrder: 15, status: "准备联系",
       focus: "thermal imaging、power-device degradation、SiC TSEP、packaging reliability、Ga2O3",
-      note: "1/07联系，放在12/20器件结果与年末假期之后，邮件中加入新量测结果。其近期主线偏thermal imaging、SiC degradation、packaging与Ga2O3，GaN直接度低于前列目标；目前未确认2027 Prex轮次与funding，email寄出前须再核对官网。",
+      note: "1/12联系，放在12/20器件结果与年末假期之后，邮件中加入新量测结果。其近期主线偏thermal imaging、SiC degradation、packaging与Ga2O3，GaN直接度低于前列目标；目前未确认2027 Prex轮次与funding，email寄出前须再核对官网。",
       url: "https://www.imb-cnm.csic.es/" },
     { id: "hk-adv-cuhk-alex", school: "CUHK", name: "Alex Ka Nang Leung 梁加能", tier: "A", match: "9（转型）/ 5（device 延续）", studyOrder: 6,
       focus: "power-management IC、analog IC、24/48 V-to-1 V dual-phase hybrid DC-DC",
@@ -1532,6 +1547,14 @@
   };
 
   function renderEuropePanel() {
+    const groupPanel = document.getElementById("advisorMailGroups");
+    const groups = new Map();
+    for (const r of ACTIVE_OUTREACH) {
+      if (!groups.has(r.date)) groups.set(r.date, []);
+      groups.get(r.date).push(r.who + (r.tier === "条件备选" ? "（条件备选）" : ""));
+    }
+    groupPanel.innerHTML = `<ol class="hk-application-timeline">${[...groups].map(([date, names]) =>
+      `<li class="internal"><time>${safe(date)} 寄信</time><b>${safe(names.join("、"))}</b><p>${prepDate(date, 2).slice(5)}、${prepDate(date, 1).slice(5)} 准备</p></li>`).join("")}</ol>`;
     const france = document.getElementById("frApplicationCards");
     if (france) france.innerHTML = FRANCE_APPLICATIONS.map((f) => `
       <article><header><span>${safe(f.school)} · ${safe(f.date.slice(5).replace("-", "/"))}</span><h3>${safe(f.name)}</h3></header>
@@ -3596,6 +3619,7 @@
       planningTasks: Array.isArray(parsed.planningTasks) ? parsed.planningTasks : [],
       planningTasksVersion: parsed.planningTasksVersion || 0,
       seededMilestones: Array.isArray(parsed.seededMilestones) ? parsed.seededMilestones : [],
+      outreachPlanVersion: Number(parsed.outreachPlanVersion) || 0,
       seededAdvisors: Array.isArray(parsed.seededAdvisors) ? parsed.seededAdvisors : [],
       advisorDataVersions: parsed.advisorDataVersions && typeof parsed.advisorDataVersions === "object" ? parsed.advisorDataVersions : {},
       phdTargetPortfolioVersion: Number(parsed.phdTargetPortfolioVersion) || 0,
@@ -3608,10 +3632,70 @@
     };
     ensureAcademicCatalog(normalized);
     const migrated = PlanningTasks.migrate(migratePlanState(normalized), ROADMAP_MONTHS);
+    migrateOutreachGroups(migrated);
     const seeded = typeof PlanningTasks.seedMilestones === "function"
       ? PlanningTasks.seedMilestones(migrated, APPLICATION_MILESTONES)
       : migrated;
     return seedPhdAdvisors(migratePhdTargetPortfolio(seeded));
+  }
+
+  function migrateOutreachGroups(candidate) {
+    if (candidate.outreachPlanVersion >= 1) return;
+    const list = candidate.planningTasks;
+    const seeded = new Set(candidate.seededMilestones);
+    const obsolete = new Set(["fr:cea-prepare-v1", "hk:email-prep-v2"]);
+    const targets = new Map(APPLICATION_MILESTONES.map((m) => [m.id, m]));
+    const scheduled = new Set(["eu:dc6-deadline-v1", "eu:glasgow-application-v1",
+      ...FRANCE_APPLICATIONS.map((f) => `follow:${f.id}:v1`)]);
+    const advisors = candidate.phdTracker.regions.flatMap((r) => r.schools.flatMap((s) => s.advisors));
+    for (const r of ACTIVE_OUTREACH) {
+      const id = sendId(r);
+      const task = list.find((t) => t.id === id);
+      const advisor = advisors.find((a) => a.id === r.advisors[0]);
+      if (id !== rosterId(r)) {
+        const duplicate = list.find((t) => t.id === rosterId(r));
+        if (duplicate?.done && task) task.done = true;
+        obsolete.add(rosterId(r));
+      }
+      if (task?.done || (!task && seeded.has(id)) || ["已联系", "待回复", "已送出", "面试", "Offer"].includes(advisor?.status)) {
+        for (const n of [1, 2]) seeded.add(`outreach-prep:${r.advisors[0]}:${n}`);
+        if (task && !task.done) task.done = true;
+        if (!task) seeded.add(id);
+      } else {
+        scheduled.add(id);
+      }
+      if (r.previousDate && advisor?.note) {
+        const seed = PHD_ADVISOR_SEEDS.find((s) => s.id === advisor.id);
+        const short = (day) => day.slice(5).replace("-", "/").replace(/^0/, "");
+        if (seed?.note && advisor.note === seed.note.replace(short(r.date), short(r.previousDate))) advisor.note = seed.note;
+      }
+    }
+    candidate.planningTasks = list.filter((t) => !obsolete.has(t.id));
+    for (const task of candidate.planningTasks) {
+      const target = targets.get(task.id);
+      if (scheduled.has(task.id) && !task.done && target) {
+        task.dates = [target.date];
+        task.text = target.text;
+      }
+      if (task.id.startsWith("monthly:") && task.module === "application" && !task.done &&
+          /12\/12 两封信定稿|原定Kuball／HK／Padua日期不变|1\/07 Perpiñà/.test(task.text)) {
+        const month = ROADMAP_MONTHS.find((m) => task.id === `monthly:${m[0]}:application:${task.lane}`);
+        if (month?.[5]?.[task.lane]) task.text = month[5][task.lane];
+      }
+    }
+    const byId = new Map(candidate.planningTasks.map((t) => [t.id, t]));
+    for (const [date, slots] of Object.entries(candidate.schedule || {})) {
+      const prefix = date + ":planning:";
+      for (const [hour, slot] of Object.entries(slots)) {
+        if (!slot?.taskId?.startsWith(prefix)) continue;
+        const id = slot.taskId.slice(prefix.length);
+        if (!obsolete.has(id) && !(scheduled.has(id) && !byId.get(id)?.dates.includes(date))) continue;
+        delete slots[hour];
+        if (candidate.savedSlots?.[date]) delete candidate.savedSlots[date][hour];
+      }
+    }
+    candidate.seededMilestones = [...seeded];
+    candidate.outreachPlanVersion = 1;
   }
 
   function normalizeVocabularyCards(candidate) {
@@ -3977,7 +4061,7 @@
     }
     renderAll();
     applyingRemoteState = false;
-    if (authToken && (state.planVersion !== incomingVersion || state.planningTasksVersion !== incomingTasksVersion || state.phdTargetPortfolioVersion !== incomingPortfolioVersion)) {
+    if (authToken && (state.planVersion !== incomingVersion || state.planningTasksVersion !== incomingTasksVersion || state.phdTargetPortfolioVersion !== incomingPortfolioVersion || state.outreachPlanVersion !== (Number(remoteState?.outreachPlanVersion) || 0))) {
       pushRemoteState().catch((error) => console.warn("Cloud migration save failed.", error));
     }
   }
