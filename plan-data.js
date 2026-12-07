@@ -26,7 +26,7 @@
     "2026-12-02": 1,
     "2026-12-03": 0,
     [catchUpDate]: 0, // 补练另排，不推进完整真题队列。
-    "2026-12-07": 2,
+    "2026-12-07": 0,
     "2026-12-08": 2,
     "2026-12-13": 1,
     "2026-12-20": 1,
@@ -211,12 +211,16 @@
       row.limits = row.ieltsModule = placed ? "1份完整模考（预留4小时）＋两项复习（各建议30分钟）" : "只做两项复习（各建议30分钟），不做模考";
       row.projectPlan = placed ? `${row.projectPlan}；另有两项复习` : row.projectPlan.replace("当日不排 IELTS", "仅作文与口语复习");
     }
+    if (date === "2026-12-07") {
+      row.ieltsPlan = "身体不适休息；当日不排 IELTS";
+      row.ieltsModule = "休息；C13T2、C13T3 顺延至12/8";
+    }
     mainPlan.push(row);
   }
 
   window.IELTS_PLANNER_DATA = {
     generatedAt: "2026-11-28T00:00:00.000+08:00",
-    source: "12/9、16均分三份听力；12/13、20各一份模考加笔记复习；12/26、27只复习；12/28至30每天两份模考，12/31休息。",
+    source: "12/7身体不适休息；12/8从C13T2、T3恢复，后续真题顺延；12/9、16均分三份听力；12/13、20各一份模考加笔记复习；12/26、27只复习；12/28至30每天两份模考，12/31休息。",
     mainPlan, dailyTemplates: [], projectCatalog,
     autoPlan: { startDate, recordStartDate, resetFromDate, routineStartDate, endDate: mainPlan.at(-1).date, examDate: "2027-01-15", travelPeriod, weeklyPaperCounts, fullPaceStartDate, fullPaceWeeklyPaperCounts, dailyPaperCounts, dailyPreferredHours, dailyPreferredPeriods, minDailyPapers: 0, maxDailyPapers: 2 },
     researchPhases: [
@@ -228,7 +232,7 @@
       excludedCodes, scheduled: nextTest, scheduledSlots: mainPlan.reduce((sum, row) => sum + row.trainingItems.length, 0),
       scheduledCodes: testBank.map((item) => item.code), remainingCodes: [], retakeCodes: [],
     },
-    planVersion: "2026-12-07-rest-v52",
+    planVersion: "2026-12-08-resume-v53",
     recordStartDate,
     resetFromDate,
   };

@@ -3748,13 +3748,43 @@
   function migratePlanState(candidate) {
     const planVersion = data.planVersion || "";
     if (!planVersion || candidate.planVersion === planVersion) return candidate;
+    if (candidate.planVersion === "2026-12-07-rest-v52" && planVersion === "2026-12-08-resume-v53") {
+      const oldItems = new Map(candidate.planRows.filter((r) => r.date >= "2026-12-07")
+        .flatMap((r) => (r.trainingItems || []).map((item) => [item.kind === "full" ? item.cambridge : item.id, item])));
+      const freshIds = new Set(data.mainPlan.flatMap((r) => r.trainingItems.map((item) => item.id)));
+      const retired = new Set([...oldItems.values()].filter((item) => !freshIds.has(item.id)).map((item) => item.id));
+      for (const fresh of data.mainPlan.filter((r) => r.date >= "2026-12-07")) {
+        const row = candidate.planRows.find((r) => r.date === fresh.date);
+        const trainingItems = fresh.trainingItems.map((item) => ({
+          ...oldItems.get(item.kind === "full" ? item.cambridge : item.id), ...item,
+          status: oldItems.get(item.kind === "full" ? item.cambridge : item.id)?.status || item.status,
+        }));
+        if (!row) candidate.planRows.push({ ...structuredClone(fresh), trainingItems });
+        else {
+          for (const key of ["cambridge", "ieltsPlan", "ieltsModule", "ieltsPriority", "limits"]) row[key] = fresh[key];
+          row.trainingItems = trainingItems;
+          if (row.projectPlan?.includes("IELTS")) row.projectPlan = fresh.projectPlan;
+        }
+      }
+      candidate.ieltsMoves = candidate.ieltsMoves.filter((m) => !retired.has(m.itemId));
+      for (const [date, slots] of Object.entries(candidate.schedule || {})) {
+        const prefix = `${date}:ielts:`;
+        for (const [hour, slot] of Object.entries(slots)) {
+          if (!slot?.taskId?.startsWith(prefix) || !retired.has(slot.taskId.slice(prefix.length))) continue;
+          delete slots[hour];
+          if (candidate.savedSlots?.[date]) delete candidate.savedSlots[date][hour];
+        }
+      }
+      candidate.planVersion = planVersion;
+      return candidate;
+    }
     const from49 = candidate.planVersion === "2026-11-29-c11t1-done-v49";
     const from51 = candidate.planVersion === "2026-12-07-listening-v51";
-    if ((from49 || from51 || candidate.planVersion === "2026-12-06-catchup-v50") && planVersion === "2026-12-07-rest-v52") {
-      const revised = data.mainPlan.filter(({ date }) => from51
+    if ((from49 || from51 || candidate.planVersion === "2026-12-06-catchup-v50") && ["2026-12-07-rest-v52", "2026-12-08-resume-v53"].includes(planVersion)) {
+      const revised = data.mainPlan.filter(({ date }) => (planVersion === "2026-12-08-resume-v53" && date >= "2026-12-07") || (from51
         ? ["2026-12-31", "2027-01-03", "2027-01-05", "2027-01-06"].includes(date)
         : date === "2026-12-06" || date === "2026-12-09"
-          || (from49 && date >= "2026-12-07" && date <= "2026-12-08") || date >= "2026-12-13");
+          || (from49 && date >= "2026-12-07" && date <= "2026-12-08") || date >= "2026-12-13"));
       const retired = new Set();
       const updated = new Map();
       for (const fresh of revised) {

@@ -1,15 +1,15 @@
-const CACHE_NAME = "planner-notebook-v133-contact-schedule";
+const CACHE_NAME = "planner-notebook-v134-ielts-resume";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css?v=20261206-ielts",
-  "./app.js?v=20261207-contact-schedule",
+  "./app.js?v=20261208-ielts-resume",
   "./planning-tasks.js?v=20261206-ielts",
   "./ielts-moves.js?v=20261206-ielts",
   "./eu-radar.js?v=20261206-ielts",
   "./xlsx-export.js?v=20261206-ielts",
   "./config.js",
-  "./plan-data.js?v=20261207-rest",
+  "./plan-data.js?v=20261208-ielts-resume",
   "./manifest.webmanifest",
   "./icon.svg",
   "./icon-192.png",
