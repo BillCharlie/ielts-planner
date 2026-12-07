@@ -13,9 +13,9 @@
 
 PhD 申请追踪可在每个地区自行新增或删除学校，并在学校下新增或删除导师。每位导师都有可编辑的 Email、对应 CV 完成勾选和状态栏；状态包括研究中、准备联系、已联系、待回复、准备申请、已送出、面试、Offer 与暂停。
 
-研究路线中的 Gate 以甘特图呈现：研究与申请分成上下两条泳道，共用 2026/09—2027/06 的月份刻度。条带表示准备／执行区间，末端菱形表示 Gate 截止点；HK 与欧洲的重叠申请期会在同一申请泳道中错层显示。EPFL 与 Ghent 已提交；12/10 Bristol Martin Kuball、12/15 HK 两位、12/22 Padua 等原定日期不变。导师每组最多两位，连续准备两天、第三天寄出；跟进另择有余量的日期，并将 Glasgow 1/31 奖学金流程拆成导师确认、正式申请、推荐信检查与截止节点。
+研究路线中的 Gate 以甘特图呈现：研究与申请分成上下两条泳道，共用 2026/09—2027/06 的月份刻度。条带表示准备／执行区间，末端菱形表示 Gate 截止点；HK 与欧洲的重叠申请期会在同一申请泳道中错层显示。EPFL 与 Ghent 已提交；12/10 Bristol Martin Kuball、12/13 HK 两位、12/22 Padua 等原定日期不变。导师每组最多两位，连续准备两天、第三天寄出；跟进另择有余量的日期，并将 Glasgow 1/31 奖学金流程拆成导师确认、正式申请、推荐信检查与截止节点。
 
-PhD 申请页的香港时间线只保留 HKUST Kevin Chen 与 PolyU Yi Zhang；欧洲保留既有 13 项，新增法国四案：CEA-Leti 与 LAAS（12/18）、Lille IEMN（1/20）、LAPLACE（1/27）。这些是内部联络日，不是博士截止日。Smith 与 Kuball 同属 CDTR，因此 12/10 只先寄 Kuball；Glasgow 则先联系 Moran，Wasige 仅在 Moran 没有正面回覆或方向不合时启动。页面同时区分官方硬截止、内部目标、条件备选与预计日期。
+PhD 申请页的香港时间线只保留 HKUST Kevin Chen 与 PolyU Yi Zhang；欧洲保留既有 13 项，新增法国四案：CEA-Leti 与 LAAS（12/16）、Lille IEMN 与 LAPLACE（12/19）。这些是内部联络日，不是博士截止日。Smith 与 Kuball 同属 CDTR，因此 12/10 只先寄 Kuball；Glasgow 则先联系 Moran，Wasige 仅在 Moran 没有正面回覆或方向不合时启动。页面同时区分官方硬截止、内部目标、条件备选与预计日期。
 
 IEDMS 与 IWN 两项投稿均已接受，目前追踪的是 poster、现场表达与参会节点。
 
@@ -73,3 +73,9 @@ GitHub Pages 若要连接 Railway API，可在 `config.js` 填入地址，或首
 ## Android Widget
 
 Android 工程位于 `android-widget/`，Widget 会读取相同后端的 `/api/widget/today`。日期归零期间会显示没有当日主计划，直到你重新建立日期。
+
+## 2026/12/07 联络排程更新
+
+12/10 Kuball、Taube；12/13 HK两位；12/16 CEA、LAAS；12/19 Lille、LAPLACE；12/22 Padua、Wasige（条件）。12/25–1/4外出，不寄信，12/28–30仅准备文书。1/5寄黄敬源、吴添立并提交Chalmers FR3职缺；1/6寄李义明、吴肇欣；1/7寄Rorsman；1/10寄Hueting、Sharbati；1/13寄Perpiñà、Maset。台湾1/13–20预留约谈窗口。Chalmers正式职缺申请与Rorsman套磁分开。
+
+排程迁移版本2仅更新未完成的联络、准备、跟进任务及其旧日历时段；保留完成记录、已联系状态、手动删除和其他资料。

@@ -330,8 +330,8 @@ test("each French application has one outreach day and a separate conditional fo
   const scheduling = app.slice(app.indexOf("  const FRANCE_APPLICATIONS"), app.indexOf("  const GATE_GANTT_MONTHS"));
   const { roster, tasks } = vm.runInNewContext(scheduling + "; ({ roster: OUTREACH_ROSTER, tasks: APPLICATION_MILESTONES })");
   for (const [suffix, date, follow] of [
-    ["farid-medjdoub", "2027-01-20", "2027-02-03"], ["laplace-richardeau", "2027-01-27", "2027-02-10"],
-    ["cea-leti", "2026-12-18", "2027-01-06"], ["laas-morancho", "2026-12-18", "2027-01-13"],
+    ["farid-medjdoub", "2026-12-19", "2027-01-15"], ["laplace-richardeau", "2026-12-19", "2027-01-16"],
+    ["cea-leti", "2026-12-16", "2026-12-23"], ["laas-morancho", "2026-12-16", "2027-01-14"],
   ]) {
     const id = "eu-adv-fr-" + suffix;
     assert.deepEqual(Array.from(roster.filter((r) => r.advisors.includes(id)), (r) => r.date), [date]);
@@ -340,20 +340,20 @@ test("each French application has one outreach day and a separate conditional fo
   }
 });
 
-test("two dedicated prep days, then one send per target, with spare capacity for conditional follow-ups", async () => {
+test("outreach uses holiday preparation exceptions and at most two primary recipients per day", async () => {
   const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
   const scheduling = app.slice(app.indexOf("  const FRANCE_APPLICATIONS"), app.indexOf("  const GATE_GANTT_MONTHS"));
-  const { roster, tasks, sendId } = vm.runInNewContext(scheduling + "; ({ roster: ACTIVE_OUTREACH, tasks: APPLICATION_MILESTONES, sendId })");
+  const { roster, tasks, sendId, outreachPrepDate } = vm.runInNewContext(scheduling + "; ({ roster: ACTIVE_OUTREACH, tasks: APPLICATION_MILESTONES, sendId, outreachPrepDate })");
   const dates = new Map();
   function book(date, id) {
     if (!dates.has(date)) dates.set(date, new Set());
     dates.get(date).add(id);
-    if (id.endsWith("laplace-richardeau")) dates.get(date).add("cc-tremouilles");
+    // Tremouilles is copied on the same LAPLACE message, not a separate outreach.
   }
   for (const r of roster) {
     const id = r.advisors[0];
     for (const offset of [0, 1, 2]) {
-      const expected = new Date(Date.parse(r.date) - offset * 86400000).toISOString().slice(0, 10);
+      const expected = offset ? outreachPrepDate(r, offset) : r.date;
       const matches = tasks.filter((t) => t.id === (offset ? `outreach-prep:${id}:${offset}` : sendId(r)));
       assert.equal(matches.length, 1);
       assert.equal(matches[0].date, expected);
@@ -444,33 +444,33 @@ test("renders all merged planning surfaces and persists roadmap state", async ()
   assert.doesNotMatch(focusBody, /\.scrollIntoView\(/, "focusAdvisor 不可呼叫 scrollIntoView：会把横向位置一起冲掉");
   assert.match(app, /track === "application" \? outreachRosterMarkup\(month\)/);
   // 台湾四位依指定优先顺序推进；海外排班只指向固定目标。
-  assert.match(app, /date: "2027-02-08"[\s\S]{0,100}who: "黄敬源/);
-  assert.match(app, /date: "2027-02-15"[\s\S]{0,100}who: "吴添立/);
-  assert.match(app, /date: "2027-02-22"[\s\S]{0,100}who: "李义明/);
-  assert.match(app, /date: "2027-03-01"[\s\S]{0,100}who: "吴肇欣/);
+  assert.match(app, /date: "2027-01-05"[\s\S]{0,130}who: "黄敬源/);
+  assert.match(app, /date: "2027-01-05"[\s\S]{0,130}who: "吴添立/);
+  assert.match(app, /date: "2027-01-06"[\s\S]{0,130}who: "李义明/);
+  assert.match(app, /date: "2027-01-06"[\s\S]{0,130}who: "吴肇欣/);
   assert.match(app, /date: "2026-11-24"[\s\S]{0,100}who: "Elison Matioli"[\s\S]{0,180}done: true/);
   assert.match(app, /date: "2026-11-29"[\s\S]{0,100}who: "Benoit Bakeroot"[\s\S]{0,180}done: true/);
   assert.match(app, /date: "2026-12-10"[\s\S]{0,100}who: "Martin Kuball/);
   assert.doesNotMatch(app, /date: "2026-12-10"[\s\S]{0,100}who: "Matthew Smith/);
-  assert.match(app, /date: "2026-12-15"[\s\S]{0,100}who: "Kevin J\. Chen/);
-  assert.match(app, /date: "2026-12-15"[\s\S]{0,100}who: "Yi Zhang/);
+  assert.match(app, /date: "2026-12-13"[\s\S]{0,130}who: "Kevin J\. Chen/);
+  assert.match(app, /date: "2026-12-13"[\s\S]{0,130}who: "Yi Zhang/);
   assert.match(app, /date: "2026-12-22"[\s\S]{0,100}who: "Matteo Meneghini/);
   assert.match(app, /date: "2026-12-02"[\s\S]{0,100}who: "David Moran/);
-  assert.match(app, /date: "2027-01-05"[\s\S]{0,100}who: "Ray Hueting/);
+  assert.match(app, /date: "2027-01-10"[\s\S]{0,130}who: "Ray Hueting/);
   assert.match(app, /date: "2026-12-10"[\s\S]{0,100}who: "Andrzej Taube/);
   assert.match(app, /date: "2026-12-22"[\s\S]{0,100}who: "Edward Wasige/);
-  assert.match(app, /date: "2027-01-12"[\s\S]{0,100}who: "Samaneh Sharbati/);
-  assert.match(app, /date: "2027-01-20"[\s\S]{0,100}who: "Enrique Maset/);
-  assert.match(app, /date: "2027-01-05"[\s\S]{0,100}who: "Niklas Rorsman/);
-  assert.match(app, /date: "2027-01-12"[\s\S]{0,100}who: "Xavier Perpiñà/);
+  assert.match(app, /date: "2027-01-10"[\s\S]{0,130}who: "Samaneh Sharbati/);
+  assert.match(app, /date: "2027-01-13"[\s\S]{0,130}who: "Enrique Maset/);
+  assert.match(app, /date: "2027-01-07"[\s\S]{0,130}who: "Niklas Rorsman/);
+  assert.match(app, /date: "2027-01-13"[\s\S]{0,130}who: "Xavier Perpiñà/);
   assert.match(app, /Edward Wasige[\s\S]{0,350}条件备选/);
   assert.match(app, /eu:glasgow-scholarship-deadline-v1[\s\S]{0,180}date: "2027-01-31"/);
   assert.match(app, /id: "eu:epfl-sent-v2"[\s\S]{0,180}done: true[\s\S]{0,220}replaces: \["eu:epfl-round1-v1", "eu:epfl-round2-v1"\]/);
   assert.match(app, /id: "eu:dc6-sent-v3"[\s\S]{0,180}done: true/);
   assert.match(app, /id: "eu:bristol-kuball-submit-v1"[\s\S]{0,180}date: "2026-12-10"/);
   assert.doesNotMatch(app, /id: "eu:bristol-smith-submit-v2"[\s\S]{0,180}date: "2026-12-10"/);
-  assert.match(app, /id: "hk:email-kevin-v2"[\s\S]{0,180}date: "2026-12-15"/);
-  assert.match(app, /id: "hk:email-yi-v2"[\s\S]{0,180}date: "2026-12-15"/);
+  assert.match(app, /id: "hk:email-kevin-v2"[\s\S]{0,180}date: "2026-12-13"/);
+  assert.match(app, /id: "hk:email-yi-v2"[\s\S]{0,180}date: "2026-12-13"/);
   assert.match(app, /schools: \["EPFL", "University of Padua", "University of Bristol", "Ghent University", "University of Glasgow", "University of Twente", "Lukasiewicz-IMiF"/);
   assert.match(sw, /eu-radar\.js/);
   // 台湾默认名单严格限为四位，并按 NTHU → NYCU → NTU 显示学校。
@@ -637,13 +637,13 @@ test("renders all merged planning surfaces and persists roadmap state", async ()
   assert.match(html, /口语常用词汇/);
   assert.match(html, /planning-tasks\.js\?v=20261206-ielts/);
   assert.match(html, /xlsx-export\.js\?v=20261206-ielts/);
-  assert.match(html, /app\.js\?v=20261207-groups/);
+  assert.match(html, /app\.js\?v=20261207-contact-schedule/);
   assert.match(html, /ielts-moves\.js\?v=20261206-ielts/);
   assert.match(sw, /ielts-moves\.js/);
   for (const id of ["ieltsReschedulePanel", "rescheduleToggle", "rescheduleBody", "reschedulePendingCount"]) {
     assert.match(html, new RegExp(`id=["']${id}["']`));
   }
-  assert.match(sw, /planner-notebook-v132-groups/);
+  assert.match(sw, /planner-notebook-v133-contact-schedule/);
   assert.doesNotMatch(app, /ieltsExamCountdown|iedmsCountdown|iwnCountdown|function countdownLabel/);
   assert.match(html, /台湾四位导师申请时间线[\s\S]*2027\/03\/15/);
   const taiwanPanel = html.slice(html.indexOf('<section class="hk-application-panel tw-application-panel"'), html.indexOf('<section class="hk-application-panel eu-application-panel"'));
