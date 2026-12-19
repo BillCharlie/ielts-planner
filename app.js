@@ -3745,15 +3745,21 @@
     });
   }
 
-  function migratePlanState(candidate) {
-    const planVersion = data.planVersion || "";
+  function migratePlanState(candidate, plan = data) {
+    const planVersion = plan.planVersion || "";
     if (!planVersion || candidate.planVersion === planVersion) return candidate;
+    if (planVersion === "2026-12-19-weekend-v54" &&
+        ["2026-11-29-c11t1-done-v49", "2026-12-06-catchup-v50", "2026-12-07-listening-v51",
+          "2026-12-07-rest-v52", "2026-12-08-resume-v53"].includes(candidate.planVersion)) {
+      migratePlanState(candidate, { ...plan, planVersion: "2026-12-08-resume-v53", mainPlan: plan.buildPriorPlan() });
+      return migrateWeekendPlan(candidate, plan);
+    }
     if (candidate.planVersion === "2026-12-07-rest-v52" && planVersion === "2026-12-08-resume-v53") {
       const oldItems = new Map(candidate.planRows.filter((r) => r.date >= "2026-12-07")
         .flatMap((r) => (r.trainingItems || []).map((item) => [item.kind === "full" ? item.cambridge : item.id, item])));
-      const freshIds = new Set(data.mainPlan.flatMap((r) => r.trainingItems.map((item) => item.id)));
+      const freshIds = new Set(plan.mainPlan.flatMap((r) => r.trainingItems.map((item) => item.id)));
       const retired = new Set([...oldItems.values()].filter((item) => !freshIds.has(item.id)).map((item) => item.id));
-      for (const fresh of data.mainPlan.filter((r) => r.date >= "2026-12-07")) {
+      for (const fresh of plan.mainPlan.filter((r) => r.date >= "2026-12-07")) {
         const row = candidate.planRows.find((r) => r.date === fresh.date);
         const trainingItems = fresh.trainingItems.map((item) => ({
           ...oldItems.get(item.kind === "full" ? item.cambridge : item.id), ...item,
@@ -3781,7 +3787,7 @@
     const from49 = candidate.planVersion === "2026-11-29-c11t1-done-v49";
     const from51 = candidate.planVersion === "2026-12-07-listening-v51";
     if ((from49 || from51 || candidate.planVersion === "2026-12-06-catchup-v50") && ["2026-12-07-rest-v52", "2026-12-08-resume-v53"].includes(planVersion)) {
-      const revised = data.mainPlan.filter(({ date }) => (planVersion === "2026-12-08-resume-v53" && date >= "2026-12-07") || (from51
+      const revised = plan.mainPlan.filter(({ date }) => (planVersion === "2026-12-08-resume-v53" && date >= "2026-12-07") || (from51
         ? ["2026-12-31", "2027-01-03", "2027-01-05", "2027-01-06"].includes(date)
         : date === "2026-12-06" || date === "2026-12-09"
           || (from49 && date >= "2026-12-07" && date <= "2026-12-08") || date >= "2026-12-13"));
@@ -3828,17 +3834,17 @@
       candidate.planVersion = planVersion;
       return candidate;
     }
-    const resetFromDate = data.resetFromDate || "2026-06-02";
-    const recordStartDate = data.recordStartDate || resetFromDate;
+    const resetFromDate = plan.resetFromDate || "2026-06-02";
+    const recordStartDate = plan.recordStartDate || resetFromDate;
     const shouldDiscardDatedState = (date) => date < recordStartDate || date >= resetFromDate;
-    candidate.planRows = JSON.parse(JSON.stringify(data.mainPlan || []));
+    candidate.planRows = JSON.parse(JSON.stringify(plan.mainPlan || []));
     candidate.extraPlanRows = [];
     candidate.modulePlans = candidate.modulePlans || {};
     Object.keys(candidate.modulePlans).forEach((date) => {
       if (shouldDiscardDatedState(date)) delete candidate.modulePlans[date];
     });
     candidate.moduleCatalog ||= {};
-    for (const item of data.projectCatalog || []) {
+    for (const item of plan.projectCatalog || []) {
       candidate.moduleCatalog[item.module] ||= [];
       if (!candidate.moduleCatalog[item.module].some((existing) => existing.id === item.id)) {
         candidate.moduleCatalog[item.module].push({ ...item });
@@ -3867,6 +3873,79 @@
     // no longer exists. Keeping any would leave phantom papers in the pool.
     candidate.ieltsMoves = [];
     candidate.planVersion = planVersion;
+    return candidate;
+  }
+
+  function migrateWeekendPlan(candidate, plan) {
+    const affected = candidate.planRows.filter((row) => row.date >= plan.carryoverFrom);
+    const isQueued = (item) => item.kind === "full" && /^full-\d{4}-\d{2}-\d{2}-C\d+T\d+$/.test(item.id);
+    const completed = new Set();
+    const pending = new Map();
+    const replaced = new Set();
+    for (const row of affected) {
+      for (const item of row.trainingItems || []) {
+        if (!isQueued(item)) continue;
+        if (item.status === "已完成" || row.status === "已完成") completed.add(item.cambridge);
+        else {
+          pending.set(item.cambridge, item);
+          replaced.add(item.id);
+        }
+      }
+    }
+
+    const { mainPlan } = plan.buildWeekendPlan(completed);
+    const freshRows = new Map(mainPlan.filter((row) => row.date >= plan.carryoverFrom).map((row) => [row.date, row]));
+    const rows = new Map(candidate.planRows.map((row) => [row.date, row]));
+    const newSlots = new Set();
+    for (const date of new Set([...freshRows.keys(), ...affected.map((row) => row.date)])) {
+      const fresh = freshRows.get(date);
+      const row = rows.get(date);
+      if (!fresh && !row.trainingItems?.some((item) => replaced.has(item.id))) continue;
+
+      const kept = (row?.trainingItems || []).filter((item) => !replaced.has(item.id));
+      const existingItems = new Map(kept.map((item) => [item.id, item]));
+      const trainingItems = (fresh?.trainingItems || []).map((item) => {
+        if (existingItems.has(item.id)) return existingItems.get(item.id);
+        if (!isQueued(item)) return { ...item };
+        const old = pending.get(item.cambridge);
+        newSlots.add(`${date}:ielts:${item.id}`);
+        return { ...old, ...item, status: old?.status || item.status };
+      });
+      for (const item of kept) {
+        if (!trainingItems.some((next) => next.id === item.id)) trainingItems.push(item);
+      }
+
+      if (!row) {
+        candidate.planRows.push({ ...structuredClone(fresh), trainingItems });
+        continue;
+      }
+      row.trainingItems = trainingItems;
+      if (trainingItems.length === (fresh?.trainingItems.length || 0) && fresh) {
+        for (const key of ["cambridge", "ieltsPlan", "ieltsModule", "ieltsPriority", "limits"]) row[key] = fresh[key];
+      } else if (trainingItems.length) {
+        row.cambridge = trainingItems.map((item) => item.cambridge).filter(Boolean).join(" + ");
+        row.ieltsPlan = trainingItems.map((item) => item.title).join("；");
+        row.ieltsModule = trainingItems.map((item) => item.module).filter(Boolean).join("；");
+        row.ieltsPriority = "固定";
+        row.limits = trainingItems.map((item) => item.duration).filter(Boolean).join("＋");
+      } else {
+        Object.assign(row, { cambridge: "", ieltsPlan: "当日不排 IELTS", ieltsModule: "休息／其他事务", ieltsPriority: "暂停", limits: "当日不排 IELTS" });
+      }
+      if (fresh && row.projectPlan?.includes("IELTS") && trainingItems.length === fresh.trainingItems.length) row.projectPlan = fresh.projectPlan;
+    }
+
+    candidate.ieltsMoves = candidate.ieltsMoves.filter((move) => !replaced.has(move.itemId));
+    for (const [date, slots] of Object.entries(candidate.schedule || {})) {
+      const prefix = `${date}:ielts:`;
+      for (const [hour, slot] of Object.entries(slots)) {
+        const id = slot?.taskId;
+        if (!id?.startsWith(prefix) || !replaced.has(id.slice(prefix.length)) || newSlots.has(id)) continue;
+        delete slots[hour];
+        if (candidate.savedSlots?.[date]) delete candidate.savedSlots[date][hour];
+      }
+    }
+    candidate.planRows.sort((a, b) => a.date.localeCompare(b.date));
+    candidate.planVersion = plan.planVersion;
     return candidate;
   }
 

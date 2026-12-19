@@ -3,10 +3,16 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import vm from "node:vm";
 
-test("continues IELTS from November 29 with staged weekday pacing and holiday exceptions", async () => {
+async function previousPlan() {
+  const source = await readFile(new URL("../plan-data.js", import.meta.url), "utf8");
   const context = { window: {} };
-  vm.runInNewContext(await readFile(new URL("../plan-data.js", import.meta.url), "utf8"), context);
+  vm.runInNewContext(source, context);
   const data = context.window.IELTS_PLANNER_DATA;
+  return { ...data, planVersion: "2026-12-08-resume-v53", mainPlan: data.buildPriorPlan() };
+}
+
+test("continues IELTS from November 29 with staged weekday pacing and holiday exceptions", async () => {
+  const data = await previousPlan();
   assert.equal(data.planVersion, "2026-12-08-resume-v53");
   assert.equal(data.recordStartDate, "2026-11-29");
   assert.equal(data.resetFromDate, "2026-11-30");
@@ -157,9 +163,7 @@ test("continues IELTS from November 29 with staged weekday pacing and holiday ex
 
 test("plan migration preserves November 29 completion while rebuilding later dates", async () => {
   const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
-  const context = { window: {} };
-  vm.runInNewContext(await readFile(new URL("../plan-data.js", import.meta.url), "utf8"), context);
-  const data = context.window.IELTS_PLANNER_DATA;
+  const data = await previousPlan();
   const functionSource = app.slice(app.indexOf("  function migratePlanState("), app.indexOf("  function defaultPhdTracker("));
   const migrate = vm.runInNewContext(`${functionSource}; migratePlanState`, {
     data, structuredClone, ensureAcademicCatalog() {}, defaultRoadmapState: () => ({ tasks: {}, gates: {}, monthly: {} }),
@@ -638,13 +642,13 @@ test("renders all merged planning surfaces and persists roadmap state", async ()
   assert.match(html, /口语常用词汇/);
   assert.match(html, /planning-tasks\.js\?v=20261206-ielts/);
   assert.match(html, /xlsx-export\.js\?v=20261206-ielts/);
-  assert.match(html, /app\.js\?v=20261208-ielts-resume/);
+  assert.match(html, /app\.js\?v=20261219-ielts-weekend/);
   assert.match(html, /ielts-moves\.js\?v=20261206-ielts/);
   assert.match(sw, /ielts-moves\.js/);
   for (const id of ["ieltsReschedulePanel", "rescheduleToggle", "rescheduleBody", "reschedulePendingCount"]) {
     assert.match(html, new RegExp(`id=["']${id}["']`));
   }
-  assert.match(sw, /planner-notebook-v134-ielts-resume/);
+  assert.match(sw, /planner-notebook-v135-ielts-weekend/);
   assert.doesNotMatch(app, /ieltsExamCountdown|iedmsCountdown|iwnCountdown|function countdownLabel/);
   assert.match(html, /台湾四位导师申请时间线[\s\S]*2027\/03\/15/);
   const taiwanPanel = html.slice(html.indexOf('<section class="hk-application-panel tw-application-panel"'), html.indexOf('<section class="hk-application-panel eu-application-panel"'));

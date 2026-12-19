@@ -4,7 +4,9 @@ import test from "node:test";
 import vm from "node:vm";
 
 test("December 8 resume preserves history, notes and non-IELTS state", async () => {
-  const source = await readFile(new URL("../plan-data.js", import.meta.url), "utf8");
+  const source = (await readFile(new URL("../plan-data.js", import.meta.url), "utf8"))
+    .replace("= buildPlan();", "= buildPlan(new Set(), false);")
+    .replace("2026-12-19-weekend-v54", "2026-12-08-resume-v53");
   const current = { window: {} }, previous = { window: {} };
   vm.runInNewContext(source, current);
   vm.runInNewContext(source.replace('"2026-12-07": 0', '"2026-12-07": 2'), previous);
